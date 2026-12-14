@@ -551,11 +551,11 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 
 ### Reihenfolge priorisieren
 
-Am meisten bringen zuerst die Übungen, die im **Grundlagen-Plan** und im Auf- bzw. Abwärmen
+Am meisten bringen zuerst die Übungen, die im **Grundlagen-Plan** und im Aufwärmen bzw. Cool-down
 vorkommen – die sieht man in den ersten Wochen ständig:
 
 1. **Grundlagen-Plan:** `deadlift`, `goblet-squat`, `swing`, `getup`, `row`, `floor-press`, `suitcase-carry`
-2. **Aufwärmen / Abwärmen:** `cat-cow`, `worlds-greatest-stretch`, `halo`, `hip-flexor-stretch`
+2. **Aufwärmen / Cool-down:** `cat-cow`, `worlds-greatest-stretch`, `halo`, `hip-flexor-stretch`
 3. Danach der Rest (Kraft- und Fortgeschrittenen-Übungen): `one-arm-swing`, `clean`, `press`,
    `push-press`, `front-squat`, `snatch`, `reverse-lunge`, `single-leg-deadlift`, `windmill`,
    `high-pull`, `thruster`, `armbar`.

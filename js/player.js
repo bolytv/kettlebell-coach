@@ -115,7 +115,7 @@ function halftimeTxt(s) {
 function sectionIntro(s, prev) {
   if (!prev || prev.section === s.section) return '';
   if (s.section === 'Training') return vary('toTraining', ['Aufwärmen geschafft. Jetzt geht\'s richtig los.', 'Gut aufgewärmt. Jetzt kommt das eigentliche Training.', 'Aufwärmen erledigt. Auf geht\'s.']);
-  if (s.section === 'Abwärmen') return vary('toCool', ['Zum Abschluss lockern wir noch etwas.', 'Fast geschafft. Jetzt ganz entspannt.', 'Letzter Teil, ganz locker.']);
+  if (s.section === 'Cool-down') return vary('toCool', ['Zum Abschluss lockern wir noch etwas.', 'Fast geschafft. Jetzt ganz entspannt.', 'Letzter Teil, ganz locker.']);
   return '';
 }
 
@@ -156,7 +156,7 @@ function restTxt(s) {
   if (half) parts.push(half);
   else if (prev.section === 'Training' && EX[prev.ex].load !== 'none' && Math.random() < 0.65) parts.push(vary('praise', PRAISE));
   parts.push(vary('restEx', [`Kurz durchschnaufen, ${dur}.`, `${cap(dur)} Pause.`, `Pause, ${dur}.`, `Erst mal ${dur} Pause.`]));
-  if (next.section === 'Abwärmen') parts.push(vary('nextCool', ['Danach noch kurz dehnen.', 'Dann geht\'s ans Dehnen.']));
+  if (next.section === 'Cool-down') parts.push(vary('nextCool', ['Danach noch kurz dehnen.', 'Dann geht\'s ans Dehnen.']));
   else if (next.interval) {
     const blk = W.steps.filter((x) => x.bi === next.bi);
     const exs = [...new Set(blk.map((x) => plural(x.ex)))];

@@ -58,7 +58,7 @@ function nextWorkout(pid) {
 
 function blockSummary(b) {
   if (b.type === 'warmup') return { title: 'Aufwärmen', sub: 'Mobilität & leichte Bewegung, ca. 4 min' };
-  if (b.type === 'cooldown') return { title: 'Abwärmen', sub: 'Dehnen, ca. 2 min' };
+  if (b.type === 'cooldown') return { title: 'Cool-down', sub: 'Dehnen, ca. 2 min' };
   if (b.type === 'rest') return { title: 'Pause', sub: `${b.seconds} s` };
   if (b.type === 'interval') return { title: b.name, sub: `${b.rounds} × ${b.work} s Arbeit / ${b.rest} s Pause · ${b.exercises.map((e) => EX[e].name).join(' ↔ ')}`, ex: b.exercises[0] };
   if (b.type === 'circuit') return { title: `Zirkel · ${b.rounds} Runden`, sub: b.items.map((i) => `${i.reps ?? i.seconds + ' s'} ${EX[i.ex].name}`).join(', '), ex: b.items[0].ex };
@@ -84,7 +84,7 @@ function workoutList(workout, showHints = false) {
 function begin(pid, wIndex) {
   const program = PROGRAM[pid];
   const workout = program.workouts[wIndex];
-  startWorkout({ program, workout, onExit: route });
+  startWorkout({ program, workout, onExit: () => { route(); applyUpdate(); } });
 }
 
 function weekDone() {
@@ -403,8 +403,34 @@ const toggle = (key, label, on) =>
 
 // ---------------- Start ----------------
 
+// Neue App-Version: Sobald ein neuer Service Worker übernimmt, einmal neu laden,
+// damit nicht alte Module (z. B. alte Bilderliste) weiterlaufen. Nie mitten im Training.
+let updateReady = false;
+function applyUpdate() {
+  if (!updateReady || !$('#player').hidden) return;
+  updateReady = false;
+  // Schutz gegen Reload-Schleifen: höchstens einmal pro 30 s
+  const last = Number(sessionStorage.getItem('kb-sw-reload')) || 0;
+  if (Date.now() - last < 30000) return;
+  sessionStorage.setItem('kb-sw-reload', String(Date.now()));
+  location.reload();
+}
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const sw = navigator.serviceWorker;
+  let hadController = !!sw.controller; // erster Besuch: beim ersten Übernehmen nicht neu laden
+  sw.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }
+    updateReady = true;
+    applyUpdate();
+  });
+  sw.register('sw.js').then((reg) => {
+    // iOS hält Home-Screen-Apps lange im Speicher: beim Zurückkehren nach Updates schauen
+    document.addEventListener('visibilitychange', () => {
+      applyUpdate();
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 save();
 route();

@@ -22,7 +22,14 @@ export function voiceTier(v) {
 }
 
 const voiceScore = (v) =>
-  voiceTier(v) * 100 + (GOOD_NAMES.test(v.name) ? 20 : 0) + (/^de[-_]de/i.test(v.lang) ? 5 : 0) + (v.localService ? 1 : 0);
+  voiceTier(v) * 100 + (GOOD_NAMES.test(v.name) ? 20 : 0) + (/^de[-_]de/i.test(v.lang) ? 5 : 0) + (v.localService ? 1 : 0)
+  + (/compact/i.test(v.voiceURI || '') ? 0 : 2); // „compact“ ist die einfachste Fassung
+
+const REGION = { at: 'Österreich', ch: 'Schweiz', be: 'Belgien', lu: 'Luxemburg', li: 'Liechtenstein' };
+const region = (v) => REGION[v.lang?.slice(3, 5).toLowerCase()] || '';
+/** Angezeigter Name ohne Qualitätszusatz, z. B. „Anna“. */
+const baseName = (v) =>
+  v.name.replace(/\s*\(.*\)\s*/g, ' ').replace(/\b(premium|enhanced|erweitert|verbessert)\b/gi, '').replace(/\s+/g, ' ').trim() || v.name;
 
 let voices = []; // deutsche Stimmen, beste zuerst
 const listeners = new Set();
@@ -31,10 +38,11 @@ function loadVoices() {
   if (!hasSpeech()) return;
   const all = speechSynthesis.getVoices() || [];
   const de = all.filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('de') && !NOVELTY.test(`${v.name} ${v.voiceURI || ''}`));
-  // gleiche Stimme nicht doppelt aufführen
+  // gleiche Stimme nicht doppelt aufführen: pro angezeigtem Namen nur die beste Fassung
+  // (iOS meldet z. B. dreimal „Anna“, die für Web-Apps gleich klingen)
   const seen = new Set();
-  const next = de.filter((v) => { const k = v.voiceURI || v.name; if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => voiceScore(b) - voiceScore(a));
+  const next = de.sort((a, b) => voiceScore(b) - voiceScore(a))
+    .filter((v) => { const k = `${baseName(v)}|${region(v)}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const changed = next.length !== voices.length || next.some((v, i) => v !== voices[i]);
   voices = next;
   if (changed) listeners.forEach((fn) => fn(voices));
@@ -54,13 +62,10 @@ export const voiceId = (v) => v.voiceURI || v.name;
 export const hasGoodVoice = () => voices.some((v) => voiceTier(v) >= 3);
 
 const TIER_LABEL = ['', 'Google', 'Online', 'Erweitert', 'Premium'];
-const REGION = { at: 'Österreich', ch: 'Schweiz', be: 'Belgien', lu: 'Luxemburg', li: 'Liechtenstein' };
-
 /** Lesbare Bezeichnung, z. B. „Anna (Premium) – empfohlen“. */
 export function voiceLabel(v, recommended = false) {
-  const base = v.name.replace(/\s*\(.*\)\s*/g, ' ').replace(/\b(premium|enhanced|erweitert|verbessert)\b/gi, '').replace(/\s+/g, ' ').trim() || v.name;
-  const tags = [TIER_LABEL[voiceTier(v)], REGION[v.lang?.slice(3, 5).toLowerCase()]].filter(Boolean);
-  return `${base}${tags.length ? ` (${tags.join(', ')})` : ''}${recommended ? ' – empfohlen' : ''}`;
+  const tags = [TIER_LABEL[voiceTier(v)], region(v)].filter(Boolean);
+  return `${baseName(v)}${tags.length ? ` (${tags.join(', ')})` : ''}${recommended ? ' – empfohlen' : ''}`;
 }
 
 function currentVoice() {

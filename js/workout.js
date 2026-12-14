@@ -26,7 +26,7 @@ function expandBlocks(blocks) {
   const warm = get().settings.warmup;
   for (const b of blocks) {
     if (b.type === 'warmup') { if (warm) out.push(...WARMUP.map((x) => ({ ...x, section: 'Aufwärmen' }))); }
-    else if (b.type === 'cooldown') out.push(...COOLDOWN.map((x) => ({ ...x, section: 'Abwärmen' })));
+    else if (b.type === 'cooldown') out.push(...COOLDOWN.map((x) => ({ ...x, section: 'Cool-down' })));
     else out.push(b);
   }
   return out;

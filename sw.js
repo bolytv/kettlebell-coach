@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline-fähig.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Handys die neue Fassung laden.
-const VERSION = 'kb-coach-v7';
+const VERSION = 'kb-coach-v8';
 const RUNTIME = 'kb-coach-img';
 
 const APP_FILES = [
@@ -84,9 +84,17 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    caches.keys().then(async (keys) => {
+      const old = keys.filter((k) => k !== VERSION && k !== RUNTIME);
+      await Promise.all(old.map((k) => caches.delete(k)));
+      await self.clients.claim();
+      // Einmalige Umstellung: Stände bis v7 laden nach einem Update nicht selbst neu
+      // (das macht ab v8 js/app.js). Offene alte Seiten deshalb hier neu laden.
+      if (old.some((k) => /^kb-coach-v[1-7]$/.test(k))) {
+        const wins = await self.clients.matchAll({ type: 'window' });
+        wins.forEach((c) => c.navigate(c.url).catch(() => {}));
+      }
+    }),
   );
 });
 
@@ -96,11 +104,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Übungsbilder: zur Laufzeit cachen
+  // Übungsbilder: aus dem Cache (Precache oder Laufzeit-Cache), sonst laden und nachcachen
   if (url.pathname.includes('/img/exercises/')) {
     event.respondWith(
       caches.open(RUNTIME).then(async (cache) => {
-        const hit = await cache.match(req);
+        const hit = await caches.match(req);
         if (hit) return hit;
         const res = await fetch(req);
         if (res.ok) cache.put(req, res.clone());

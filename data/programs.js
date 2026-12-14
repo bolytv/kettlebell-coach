@@ -7,7 +7,7 @@
 //  circuit  { rounds, rest, items:[{ex, reps}|{ex, seconds}] } – Zirkel, Pause nach jeder Runde
 //  timed    { ex, seconds, sides, rounds, rest, light, note }  – Zeitübung (Mobilität, Tragen, Halten)
 //  rest     { seconds }
-//  warmup / cooldown                                           – Standard-Auf-/Abwärmen
+//  warmup / cooldown                                           – Standard-Aufwärmen bzw. Cool-down
 
 export const WARMUP = [
   { type: 'timed', ex: 'cat-cow', seconds: 40 },

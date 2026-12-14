@@ -43,10 +43,18 @@ export const frameCount = (ex) => (IMAGES[ex.id] ? IMAGES[ex.id] : ex.poses.leng
 /** Einzelnes Bild (echtes KI-Bild falls vorhanden, sonst Strichfigur). */
 export function frameHtml(ex, i) {
   if (IMAGES[ex.id]) {
-    return `<img src="img/exercises/${ex.id}-${i + 1}.webp" alt="${ex.name} – Position ${i + 1}" loading="lazy" decoding="async">`;
+    return `<img src="img/exercises/${ex.id}-${i + 1}.webp" alt="${ex.name} – Position ${i + 1}" data-pose="${ex.poses[i] || ''}" loading="lazy" decoding="async">`;
   }
   return poseSvg(ex.poses[i]);
 }
+
+// Bild lädt nicht (z. B. offline und nicht im Cache): Strichfigur statt kaputtem Bild zeigen.
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.pose) return;
+  img.closest('.visual')?.classList.remove('photo');
+  img.outerHTML = poseSvg(img.dataset.pose);
+}, true);
 
 /**
  * Animierte Darstellung: wechselt zwischen allen Positionen.
