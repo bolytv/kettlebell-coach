@@ -19,7 +19,10 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 - [ ] T6 · Codex · Optional: kleine Bildkorrekturen
   - `front-squat-1`: linken Arm nicht nach vorn strecken.
   - `reverse-lunge-2`: hinteres Knie etwas weniger beugen (ca. 90°).
-- [ ] T7 · @bolytv · GitHub Pages einschalten (Settings → Pages → Branch `main`, Ordner `/root`)
+- [ ] T8 · @bolytv · Entscheidung zur Stimme
+  - Safari gibt Web-Apps nur die einfache Anna, nicht die Premium-Anna.
+  - Optionen: freie KI-Stimme (Piper, braucht Freigabe für huggingface.co), Bezahl-KI-Stimme (ca. 1–2 € einmalig, API-Schlüssel), eigene Aufnahmen, oder so lassen (kürzere Ansagen, Tempo 1.0).
+  - Danach baut Claude Code vorab erzeugte Audiodateien ein.
 - [ ] T5 · @bolytv · Sprachansagen auf dem iPhone testen
   - Mit Premium-Stimme, über „Mehr“ → „Probehören“ und in einem echten Training.
   - Rückmeldung an Claude Code.
@@ -34,6 +37,8 @@ _(nichts)_
 - [x] 12 Bilder: `deadlift`, `goblet-squat`, `swing`, `one-arm-swing`, `press`, `clean` (je 1–2) – @bolytv mit ChatGPT, eingebaut von Claude Code
 - [x] Natürlichere Sprachansagen und Auswahl der besten iPhone-Stimme – Claude Code
 - [x] `AGENTS.md` und `TASKS.md` angelegt – Claude Code
+- [x] GitHub Pages aktiviert – @bolytv
+- [x] Update-Fix (Bilder statt Strichmännchen nach App-Update), „Cool-down“ statt „Abwärmen“, doppelte Stimmen zusammengefasst (v8) – Claude Code
 - [x] T1 + T2: Bilder für alle 23 Übungen (49 Bilder) – Codex, geprüft von Claude Code, gemergt mit #2 (#1 darin enthalten, geschlossen)
 
 ## Übergaben & Fragen
