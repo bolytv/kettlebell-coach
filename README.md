@@ -9,7 +9,7 @@ Ein persönlicher Kettlebell-Trainer als Web-App (PWA) – läuft im Browser, l�
 - **4 Trainingspläne:** Grundlagen (Technik & Basis), Kraft, Kondition (EMOM, Tabata, Zirkel), Mobilität & Rücken.
 - **Geführtes Training (Trainer-Modus):** Schritt für Schritt mit Bild, Ziel und Gewicht, Countdowns für Pausen und Zeitübungen, Sprachansagen auf Deutsch, Signaltöne, Vibration (Android) und Bildschirm-wach-Halten.
 - **Automatische Steigerung (Doppel-Progression):** Nach dem Training bewertest du jede Übung mit *leicht / gut / schwer*. Der Trainer erhöht erst die Wiederholungen bis zum oberen Zielbereich und schlägt dann die nächstschwerere Kettlebell vor – oder nimmt bei wiederholten Problemen etwas zurück.
-- **Übungsbibliothek:** 24 Übungen mit Ablauf, Trainer-Hinweisen und typischen Fehlern. Solange keine echten Bilder hinterlegt sind, zeigen animierte Strichfiguren die Bewegung.
+- **Übungsbibliothek:** 23 Übungen mit Ablauf, Trainer-Hinweisen und typischen Fehlern. Solange keine echten Bilder hinterlegt sind, zeigen animierte Strichfiguren die Bewegung.
 - **Verlauf:** absolvierte Trainings mit Sätzen, Gewichten und bewegtem Volumen.
 - **Einstellungen:** Kettlebells, Trainingstage, Sprachausgabe, Export/Import der Daten als JSON-Sicherung.
 
@@ -67,7 +67,7 @@ Danach startet die App im Vollbild und funktioniert auch ohne Internet. Tipp fü
 Die Prompts für die Übungsbilder stehen in [`docs/BILD-PROMPTS.md`](docs/BILD-PROMPTS.md).
 
 1. Bilder pro Übung in der Reihenfolge der Positionen erzeugen (siehe `poses` in `data/exercises.js`).
-2. Als WebP speichern unter `img/exercises/<id>-<n>.webp`, z. B. `img/exercises/swing-1.webp`, `img/exercises/swing-2.webp`. Empfohlen: Hochformat ca. 600 × 672 px (Seitenverhältnis 200:224).
+2. Als WebP speichern unter `img/exercises/<id>-<n>.webp`, z. B. `img/exercises/swing-1.webp`, `img/exercises/swing-2.webp`. Format: quadratisch 800 × 800 px, Hintergrund #F0F0F0 – Details in `AGENTS.md`.
 3. In `data/images.js` die Anzahl eintragen:
 
    ```js
