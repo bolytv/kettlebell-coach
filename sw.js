@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline-fähig.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Handys die neue Fassung laden.
-const VERSION = 'kb-coach-v3';
+const VERSION = 'kb-coach-v7';
 const RUNTIME = 'kb-coach-img';
 
 const APP_FILES = [
@@ -35,6 +35,43 @@ const APP_FILES = [
   './img/exercises/clean-2.webp',
   './img/exercises/press-1.webp',
   './img/exercises/press-2.webp',
+  './img/exercises/cat-cow-1.webp',
+  './img/exercises/cat-cow-2.webp',
+  './img/exercises/floor-press-1.webp',
+  './img/exercises/floor-press-2.webp',
+  './img/exercises/getup-1.webp',
+  './img/exercises/getup-2.webp',
+  './img/exercises/getup-3.webp',
+  './img/exercises/getup-4.webp',
+  './img/exercises/halo-1.webp',
+  './img/exercises/halo-2.webp',
+  './img/exercises/hip-flexor-stretch-1.webp',
+  './img/exercises/hip-flexor-stretch-2.webp',
+  './img/exercises/row-1.webp',
+  './img/exercises/row-2.webp',
+  './img/exercises/suitcase-carry-1.webp',
+  './img/exercises/suitcase-carry-2.webp',
+  './img/exercises/worlds-greatest-stretch-1.webp',
+  './img/exercises/worlds-greatest-stretch-2.webp',
+  './img/exercises/armbar-1.webp',
+  './img/exercises/armbar-2.webp',
+  './img/exercises/front-squat-1.webp',
+  './img/exercises/front-squat-2.webp',
+  './img/exercises/high-pull-1.webp',
+  './img/exercises/high-pull-2.webp',
+  './img/exercises/push-press-1.webp',
+  './img/exercises/push-press-2.webp',
+  './img/exercises/push-press-3.webp',
+  './img/exercises/reverse-lunge-1.webp',
+  './img/exercises/reverse-lunge-2.webp',
+  './img/exercises/single-leg-deadlift-1.webp',
+  './img/exercises/single-leg-deadlift-2.webp',
+  './img/exercises/snatch-1.webp',
+  './img/exercises/snatch-2.webp',
+  './img/exercises/thruster-1.webp',
+  './img/exercises/thruster-2.webp',
+  './img/exercises/windmill-1.webp',
+  './img/exercises/windmill-2.webp',
 ];
 
 self.addEventListener('install', (event) => {

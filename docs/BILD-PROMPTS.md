@@ -526,24 +526,24 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Einarmiger Swing (`one-arm-swing`) | `one-arm-swing-1.png`, `one-arm-swing-2.png` | ✅ |
 | Clean (`clean`) | `clean-1.png`, `clean-2.png` | ✅ (`clean-1` vorläufig als Kopie von `one-arm-swing-1` – eigenes `clean-1.png` optional) |
 | Überkopfdrücken (`press`) | `press-1.png`, `press-2.png` | ✅ |
-| Push Press (`push-press`) | `push-press-1.png`, `push-press-2.png`, `push-press-3.png` | ☐ |
-| Front Squat (`front-squat`) | `front-squat-1.png`, `front-squat-2.png` | ☐ |
-| Einarmiges Rudern (`row`) | `row-1.png`, `row-2.png` | ☐ |
-| Turkish Get-up (`getup`) | `getup-1.png`, `getup-2.png`, `getup-3.png`, `getup-4.png` | ☐ |
-| Snatch (`snatch`) | `snatch-1.png`, `snatch-2.png` | ☐ |
-| Halo (`halo`) | `halo-1.png`, `halo-2.png` | ☐ |
-| Koffertragen (`suitcase-carry`) | `suitcase-carry-1.png`, `suitcase-carry-2.png` | ☐ |
-| Ausfallschritt rückwärts (`reverse-lunge`) | `reverse-lunge-1.png`, `reverse-lunge-2.png` | ☐ |
-| Einbeiniges Kreuzheben (`single-leg-deadlift`) | `single-leg-deadlift-1.png`, `single-leg-deadlift-2.png` | ☐ |
-| Bodendrücken (`floor-press`) | `floor-press-1.png`, `floor-press-2.png` | ☐ |
-| Windmühle (`windmill`) | `windmill-1.png`, `windmill-2.png` | ☐ |
-| High Pull (`high-pull`) | `high-pull-1.png`, `high-pull-2.png` | ☐ |
-| Thruster (`thruster`) | `thruster-1.png`, `thruster-2.png` | ☐ |
-| Arm Bar (`armbar`) | `armbar-1.png`, `armbar-2.png` | ☐ |
-| Katze-Kuh (`cat-cow`) | `cat-cow-1.png`, `cat-cow-2.png` | ☐ |
-| World’s Greatest Stretch (`worlds-greatest-stretch`) | `worlds-greatest-stretch-1.png`, `worlds-greatest-stretch-2.png` | ☐ |
-| Hüftbeuger-Dehnung (`hip-flexor-stretch`) | `hip-flexor-stretch-1.png`, `hip-flexor-stretch-2.png` | ☐ |
-| **Gesamt: 23 Übungen** | **49 Bilder** | **12 von 49 erledigt** |
+| Push Press (`push-press`) | `push-press-1.png`, `push-press-2.png`, `push-press-3.png` | ✅ |
+| Front Squat (`front-squat`) | `front-squat-1.png`, `front-squat-2.png` | ✅ |
+| Einarmiges Rudern (`row`) | `row-1.png`, `row-2.png` | ✅ |
+| Turkish Get-up (`getup`) | `getup-1.png`, `getup-2.png`, `getup-3.png`, `getup-4.png` | ✅ |
+| Snatch (`snatch`) | `snatch-1.png`, `snatch-2.png` | ✅ |
+| Halo (`halo`) | `halo-1.png`, `halo-2.png` | ✅ |
+| Koffertragen (`suitcase-carry`) | `suitcase-carry-1.png`, `suitcase-carry-2.png` | ✅ |
+| Ausfallschritt rückwärts (`reverse-lunge`) | `reverse-lunge-1.png`, `reverse-lunge-2.png` | ✅ |
+| Einbeiniges Kreuzheben (`single-leg-deadlift`) | `single-leg-deadlift-1.png`, `single-leg-deadlift-2.png` | ✅ |
+| Bodendrücken (`floor-press`) | `floor-press-1.png`, `floor-press-2.png` | ✅ |
+| Windmühle (`windmill`) | `windmill-1.png`, `windmill-2.png` | ✅ |
+| High Pull (`high-pull`) | `high-pull-1.png`, `high-pull-2.png` | ✅ |
+| Thruster (`thruster`) | `thruster-1.png`, `thruster-2.png` | ✅ |
+| Arm Bar (`armbar`) | `armbar-1.png`, `armbar-2.png` | ✅ |
+| Katze-Kuh (`cat-cow`) | `cat-cow-1.png`, `cat-cow-2.png` | ✅ |
+| World’s Greatest Stretch (`worlds-greatest-stretch`) | `worlds-greatest-stretch-1.png`, `worlds-greatest-stretch-2.png` | ✅ |
+| Hüftbeuger-Dehnung (`hip-flexor-stretch`) | `hip-flexor-stretch-1.png`, `hip-flexor-stretch-2.png` | ✅ |
+| **Gesamt: 23 Übungen** | **49 Bilder** | **49 von 49 erledigt** |
 
 ---
 

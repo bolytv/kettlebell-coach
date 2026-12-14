@@ -12,13 +12,6 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 
 ## Offen
 
-- [ ] T1 · Codex · Bilder Grundlagen-Plan und Aufwärmen (18 Bilder)
-  - `getup` 1–4, `row` 1–2, `floor-press` 1–2, `suitcase-carry` 1–2, `cat-cow` 1–2, `worlds-greatest-stretch` 1–2, `halo` 1–2, `hip-flexor-stretch` 1–2
-  - Höchste Priorität: Damit ist der aktive Plan des Nutzers komplett bebildert.
-  - Branch: `codex/bilder-grundlagen`
-- [ ] T2 · Codex · Restliche Bilder (19 Bilder)
-  - `push-press` 1–3, `front-squat` 1–2, `snatch` 1–2, `reverse-lunge` 1–2, `single-leg-deadlift` 1–2, `windmill` 1–2, `high-pull` 1–2, `thruster` 1–2, `armbar` 1–2
-  - Kann in mehreren Pull Requests kommen.
 - [ ] T3 · Codex · Optional: eigenes `clean-1` (Hike-Position, einarmig)
   - Ersetzt die Kopie von `one-arm-swing-1`. Niedrige Priorität.
 - [ ] T4 · Claude Code · Review und Qualitätskontrolle jedes Bild-PRs
@@ -29,7 +22,16 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 
 ## In Arbeit
 
-_(leer)_
+- [ ] T2 · Codex · Restliche Bilder (19 Bilder)
+  - Pull Request: https://github.com/bolytv/kettlebell-coach/pull/2
+  - `push-press` 1–3, `front-squat` 1–2, `snatch` 1–2, `reverse-lunge` 1–2, `single-leg-deadlift` 1–2, `windmill` 1–2, `high-pull` 1–2, `thruster` 1–2, `armbar` 1–2
+  - Kann in mehreren Pull Requests kommen.
+
+- [ ] T1 · Codex · Bilder Grundlagen-Plan und Aufwärmen (18 Bilder)
+  - Pull Request: https://github.com/bolytv/kettlebell-coach/pull/1
+  - `getup` 1–4, `row` 1–2, `floor-press` 1–2, `suitcase-carry` 1–2, `cat-cow` 1–2, `worlds-greatest-stretch` 1–2, `halo` 1–2, `hip-flexor-stretch` 1–2
+  - Höchste Priorität: Damit ist der aktive Plan des Nutzers komplett bebildert.
+  - Branch: `codex/bilder-grundlagen`
 
 ## Erledigt
 
