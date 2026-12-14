@@ -11,7 +11,6 @@ const fmt = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60
 const fmtSec = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const kg = (w) => (w ? `${String(w).replace('.', ',')} kg` : 'ohne Gewicht');
 
-const PRAISE = ['Stark!', 'Sauber!', 'Weiter so!', 'Gut gemacht!', 'Super!'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 let W = null; // laufendes Workout
@@ -28,6 +27,8 @@ export function startWorkout({ program, workout, onExit }) {
     tick: null,
     spokenTips: new Set(),
     lastSpoken10: false,
+    lastWeight: null, // zuletzt angesagtes Gewicht
+    halfSaid: false, // Halbzeit des Workouts angesagt
   };
   coach.unlock();
   coach.keepAwake(true);
@@ -35,7 +36,8 @@ export function startWorkout({ program, workout, onExit }) {
   const root = $('#player');
   root.hidden = false;
   root.innerHTML = '<div class="pl-inner"></div>';
-  coach.say(`Los geht's: ${workout.name.replace(/^[A-Z] – /, '')}.`);
+  const title = workout.name.replace(/^[A-Z] – /, '');
+  W.greeting = vary('hello', [`Los geht's. Heute: ${title}.`, `Schön, dass du da bist. Heute auf dem Plan: ${title}.`, `Auf geht's! Heute: ${title}.`]);
   enterStep(0);
 }
 
@@ -61,42 +63,266 @@ function nextWorkStep(from) {
   return null;
 }
 
-function announce(s) {
-  const ex = EX[s.ex];
-  if (s.kind === 'rest') {
-    const nx = nextWorkStep(W.i + 1);
-    coach.say(`Pause, ${s.seconds} Sekunden.${nx ? ` Als Nächstes: ${EX[nx.ex].name}.` : ''}`);
-    return;
-  }
-  const w = stepWeight(s);
-  const parts = [];
-  if (s.emom) {
-    parts.push(s.setNo === 1 ? `EMOM ${ex.name}. Jede Minute ${s.reps} Wiederholungen.` : `Minute ${s.setNo}. ${s.reps} ${ex.name}.`);
-  } else {
-    parts.push(ex.name + '.');
-    if (s.side) parts.push(s.side === 'links' ? 'Linke Seite.' : 'Rechte Seite.');
-    if (s.mode === 'reps') {
-      if (s.setTotal > 1 && !s.flow) parts.push(`Satz ${s.setNo} von ${s.setTotal}.`);
-      parts.push(`${s.reps} ${s.reps === 1 ? 'Wiederholung' : 'Wiederholungen'}${s.perSide ? ' pro Seite' : ''}.`);
-    } else {
-      parts.push(`${s.seconds} Sekunden.`);
-    }
-    if (w && (s.setNo === 1 || s.flow)) parts.push(coach.kiloText(w) + '.');
-  }
-  if (get().settings.cueTips && !W.spokenTips.has(s.ex) && s.section === 'Training') {
-    W.spokenTips.add(s.ex);
-    parts.push(`Tipp: ${s.note || pick(ex.cues)}`);
-  }
-  coach.say(parts.join(' '), { interrupt: true });
+// ---------------- Ansagen ----------------
+// Kurz, locker, abwechslungsreich – wie ein Coach neben dir. Varianten werden zufällig gewählt,
+// aber nie zweimal dieselbe hintereinander (coach.vary).
+
+const { num, cap, vary, duration } = coach;
+const nm = (exId) => coach.spokenName(EX[exId]);
+const plural = (exId) => EX[exId].spokenPlural || nm(exId);
+const ORD = ['', 'erster', 'zweiter', 'dritter', 'vierter', 'fünfter', 'sechster', 'siebter', 'achter', 'neunter', 'zehnter'];
+const PRAISE = ['Stark.', 'Sauber gemacht.', 'Sehr gut.', 'Richtig gut.', 'Schön sauber.', 'Gut gemacht.'];
+
+function prevWorkStep(from) {
+  for (let j = from; j >= 0; j--) if (W.steps[j].kind === 'work') return W.steps[j];
+  return null;
 }
 
-function enterStep(i) {
+/** Gewicht nur nennen, wenn es neu ist (force: bei neuer Übung immer). */
+function weightTxt(s, force = false) {
+  const w = stepWeight(s);
+  if (!w || EX[s.ex].load === 'none') return '';
+  if (!force && w === W.lastWeight) return '';
+  W.lastWeight = w;
+  if (s.light && bells().length > 1 && w === bells()[0]) return 'mit der leichten Glocke';
+  return coach.weightPhrase(w);
+}
+
+function tipTxt(s) {
+  if (!get().settings.cueTips || W.spokenTips.has(s.ex)) return '';
+  W.spokenTips.add(s.ex);
+  const t = s.note && !s.ladder ? s.note : pick(EX[s.ex].cues);
+  return vary('tip', ['Denk dran: ', 'Achte drauf: ', '', 'Kleiner Tipp: ']) + t;
+}
+
+/** Fortschritt im Hauptteil (0…1), für die Halbzeit-Ansage. */
+function trainingProgress() {
+  const tr = W.steps.filter((x) => x.kind === 'work' && x.section === 'Training');
+  const done = W.steps.slice(0, W.i).filter((x) => x.kind === 'work' && x.section === 'Training').length;
+  return tr.length ? done / tr.length : 0;
+}
+
+function halftimeTxt(s) {
+  if (W.halfSaid || s.seconds < 30) return '';
+  const p = trainingProgress();
+  if (p < 0.45 || p > 0.7) return '';
+  W.halfSaid = true;
+  // gab es gerade eine Halbzeit-Ansage in der Übung, nicht nochmal „Halbzeit“ sagen
+  if (W.prevHalf) return 'Die Hälfte vom Training ist geschafft. Stark.';
+  return vary('half', ['Halbzeit, du machst das stark.', 'Halbzeit! Läuft richtig gut.', 'Die Hälfte ist geschafft. Stark.']);
+}
+
+function sectionIntro(s, prev) {
+  if (!prev || prev.section === s.section) return '';
+  if (s.section === 'Training') return vary('toTraining', ['Aufwärmen geschafft. Jetzt geht\'s richtig los.', 'Gut aufgewärmt. Jetzt kommt das eigentliche Training.', 'Aufwärmen erledigt. Auf geht\'s.']);
+  if (s.section === 'Abwärmen') return vary('toCool', ['Zum Abschluss lockern wir noch etwas.', 'Fast geschafft. Jetzt ganz entspannt.', 'Letzter Teil, ganz locker.']);
+  return '';
+}
+
+function restTxt(s) {
+  const prev = prevWorkStep(W.i - 1);
+  const next = nextWorkStep(W.i + 1);
+  const dur = duration(s.seconds);
+  if (!prev || !next) return `Pause, ${dur}.`;
+  const sameBlock = next.bi === prev.bi;
+  const sameEx = sameBlock && next.ex === prev.ex;
+
+  // Intervalle: ganz kurz, nicht vollquatschen
+  if (s.seconds <= 15) {
+    return next.ex !== prev.ex
+      ? vary('restTinyNext', [`Pause. Gleich ${plural(next.ex)}${next.side ? ` ${next.side}` : ''}.`, `Und Pause. Dann ${plural(next.ex)}${next.side ? ` ${next.side}` : ''}.`])
+      : vary('restTiny', ['Pause.', 'Und Pause.', 'Kurz durchatmen.']);
+  }
+  if (sameEx && prev.side === 'links' && next.side === 'rechts') {
+    return vary('restSide', [`Kurz absetzen. ${cap(dur)}, dann die andere Seite.`, `Kurze Pause, ${dur}. Danach rechts.`, `Absetzen, Hand ausschütteln. ${cap(dur)}, dann rechts.`]);
+  }
+  if (prev.ladder && sameBlock) {
+    if (next.ladder === prev.ladder) return vary('restRung', [`Kurz Pause, ${dur}.`, `${cap(dur)} Pause.`, `Durchatmen, ${dur}.`]);
+    return `Leiter ${num(prev.ladder)} geschafft. ${cap(dur)} Pause.${next.ladder === next.ladders ? ' Dann kommt die letzte Leiter.' : ''}`;
+  }
+  if (prev.flow && sameBlock) {
+    const half = halftimeTxt(s);
+    return `${half || `Runde ${num(prev.setNo)} geschafft.`} ${cap(dur)} Pause.${next.setNo === next.setTotal ? ' Dann die letzte Runde.' : ''}`;
+  }
+  if (sameEx) {
+    const half = halftimeTxt(s);
+    if (half) return `${half} ${cap(dur)} Pause.`;
+    return vary('restSet', [`Pause, ${dur}.`, `Gut. Kurz durchschnaufen, ${dur}.`, `${cap(dur)} Pause.`, `Und Pause. ${cap(dur)}.`, `Gut gemacht. ${cap(dur)} Pause.`]);
+  }
+
+  // Übung geschafft → Lob (nicht immer), Pause, was als Nächstes kommt
+  const parts = [];
+  const half = halftimeTxt(s);
+  if (half) parts.push(half);
+  else if (prev.section === 'Training' && EX[prev.ex].load !== 'none' && Math.random() < 0.65) parts.push(vary('praise', PRAISE));
+  parts.push(vary('restEx', [`Kurz durchschnaufen, ${dur}.`, `${cap(dur)} Pause.`, `Pause, ${dur}.`, `Erst mal ${dur} Pause.`]));
+  if (next.section === 'Abwärmen') parts.push(vary('nextCool', ['Danach noch kurz dehnen.', 'Dann geht\'s ans Dehnen.']));
+  else if (next.interval) {
+    const blk = W.steps.filter((x) => x.bi === next.bi);
+    const exs = [...new Set(blk.map((x) => plural(x.ex)))];
+    parts.push(`Als Nächstes: ${next.interval.replace(/\s*\d+$/, '')}, ${exs.join(' und ')} im Wechsel.`);
+  } else if (next.flow) parts.push('Als Nächstes: der Zirkel.');
+  else parts.push(vary('next', [`Als Nächstes: ${nm(next.ex)}.`, `Danach: ${nm(next.ex)}.`, `Gleich: ${nm(next.ex)}.`]));
+  return parts.join(' ');
+}
+
+function setsTxt(s, prev) {
+  const ex = EX[s.ex];
+  const name = nm(s.ex);
+  const reps = coach.repsPhrase(ex, s.reps, s.perSide);
+  const short = `${num(s.reps, { fem: true })}${s.perSide ? ' pro Seite' : ''}`;
+  if (s.setNo === 1) {
+    const first = !prev || prev.section !== 'Training';
+    const intro = first
+      ? vary('firstEx', [`Wir starten mit ${name}.`, `Als Erstes: ${name}.`])
+      : vary('newEx', [`${name}.`, `Jetzt: ${name}.`, `Weiter geht's: ${name}.`]);
+    const n = num(s.setTotal);
+    let plan = cap(reps);
+    if (s.setTotal > 1) {
+      const opts = [`${cap(n)} Sätze, je ${reps}`, `${cap(reps)}, ${n} Sätze`];
+      if (s.reps > 1) opts.push(`${cap(n)} mal ${reps}`);
+      plan = vary('plan', opts);
+    }
+    const w = weightTxt(s, true);
+    return [intro, `${plan}${w ? `, ${w}` : ''}.`, tipTxt(s)].join(' ');
+  }
+  if (s.setNo === s.setTotal) {
+    const opts = [`Letzter Satz! Noch mal ${short}.`, `Und der letzte Satz. ${cap(short)}, schön sauber.`, 'Letzter Satz, du schaffst das.'];
+    if (ex.load === 'heavy' || ex.load === 'medium') opts.push('Letzter Satz. Gib alles, aber sauber.');
+    return vary('lastSet', opts);
+  }
+  const k = num(s.setNo);
+  return vary('midSet', [`Satz ${k}. Wieder ${short}.`, `${cap(ORD[s.setNo] || `Satz ${k}`)} Satz, ${short}.`, `Weiter geht's, Satz ${k}.`, `Satz ${k}, los geht's.`])
+    .replace('Satz Satz', 'Satz');
+}
+
+function ladderTxt(s) {
+  const ex = EX[s.ex];
+  const ps = s.perSide ? ' pro Seite' : '';
+  const k = s.reps;
+  const short = `${num(k, { fem: true })}${ps}`;
+  if (s.ladder === 1 && s.rung === 0) {
+    const w = weightTxt(s, true);
+    return [`${nm(s.ex)} als Leiter.`, `${cap(s.rungs.map((r) => num(r)).join(', '))}${ps}, dann wieder von vorne.`,
+      `${cap(num(s.ladders, { fem: true }))} Leitern${w ? `, ${w}` : ''}.`, k === 1 ? 'Los geht\'s mit einer Wiederholung.' : `Los geht's mit ${num(k)}.`, tipTxt(s)].join(' ');
+  }
+  if (s.rung === 0) return s.ladder === s.ladders ? `Letzte Leiter! Wieder ${short}.` : `Leiter ${num(s.ladder, { fem: true })}. Wieder ${short}.`;
+  if (s.ladder === s.ladders && s.rung === s.rungs.length - 1) return `Und die letzten ${num(k)}.`;
+  return vary('rung', [`Jetzt ${short}.`, `${cap(short)}.`, `Und ${short}.`]);
+}
+
+function emomTxt(s) {
+  const ex = EX[s.ex];
+  const reps = coach.repsPhrase(ex, s.reps);
+  const m = num(s.setNo, { fem: true });
+  if (s.setNo === 1) {
+    const w = weightTxt(s, true);
+    return `EMOM, ${num(s.setTotal)} Minuten. Jede Minute ${reps}${w ? `, ${w}` : ''}. Den Rest der Minute erholst du dich. Los geht's!`;
+  }
+  if (s.setNo === s.setTotal) return vary('emomLast', [`Letzte Minute! ${cap(reps)}.`, `Letzte Minute, noch einmal ${reps}.`]);
+  if (s.setTotal >= 6 && s.setNo === Math.floor(s.setTotal / 2) + 1) return `Halbzeit! Minute ${m}. ${cap(reps)}.`;
+  return vary('emom', [`Minute ${m}. ${cap(reps)}.`, `Minute ${m}, los.`, `Minute ${m}. Wieder ${num(s.reps, { fem: true })}.`]);
+}
+
+function intervalTxt(s) {
+  const pl = plural(s.ex);
+  const side = s.side ? ` ${s.side}` : '';
+  if (s.setNo === 1) {
+    const w = weightTxt(s, true);
+    return `${s.interval.replace(/\s*\d+$/, '')}, ${num(s.setTotal, { fem: true })} Runden. ${cap(pl)}${side}${w ? ` ${w}` : ''}, los!`;
+  }
+  const announced = W.steps[W.i - 1]?.kind === 'rest' && W.steps[W.i - 1].seconds <= 15;
+  if (s.setNo === s.setTotal) return announced ? 'Letzte Runde, los!' : `Letzte Runde! ${cap(pl)}${side}, los!`;
+  if (announced) return vary('go', ['Los!', 'Und los!', 'Weiter, los!']);
+  return vary('interval', [`${cap(pl)}${side}! Los.`, `${cap(pl)}${side}, los!`, `Und ${pl}${side}!`]);
+}
+
+function circuitTxt(s, prev) {
+  const ex = EX[s.ex];
+  const item = s.mode === 'time'
+    ? `${nm(s.ex)}, ${duration(s.seconds)}`
+    : ex.spokenPlural ? coach.repsPhrase(ex, s.reps, s.perSide) : `${nm(s.ex)}, ${coach.repsPhrase(ex, s.reps, s.perSide)}`;
+  const w = s.setNo === 1 ? weightTxt(s) : '';
+  const itemW = `${item}${w ? `, ${w}` : ''}.`;
+  const roundStart = !prev || prev.bi !== s.bi || prev.setNo !== s.setNo;
+  if (roundStart) {
+    if (s.setNo === 1) return `Zirkel, ${num(s.setTotal, { fem: true })} Runden. Wir starten mit ${itemW}`;
+    if (s.setNo === s.setTotal) return `Letzte Runde! ${cap(itemW)}`;
+    return `Runde ${num(s.setNo, { fem: true })}. ${cap(itemW)}`;
+  }
+  return vary('circuit', [`Weiter: ${itemW}`, `Jetzt ${itemW}`, cap(itemW), `Und ${itemW}`]);
+}
+
+function timedTxt(s, prev) {
+  const name = nm(s.ex);
+  const sameBlock = prev && prev.bi === s.bi && prev.ex === s.ex;
+  if (sameBlock && prev.side === 'links' && s.side === 'rechts' && prev.setNo === s.setNo) {
+    return vary('sideSwitch', ['Und jetzt die andere Seite.', 'Seitenwechsel.', 'Andere Seite.', 'Jetzt rechts.']);
+  }
+  if (sameBlock && s.setNo > 1) {
+    const side = s.side ? ' Wieder links.' : '';
+    return s.setNo === s.setTotal ? `Letzte Runde.${side}` : `Runde ${num(s.setNo, { fem: true })}.${side}`;
+  }
+  const dur = duration(s.seconds);
+  const ps = s.side ? ' pro Seite' : '';
+  const parts = [];
+  if (s.setTotal > 1) parts.push(`${name}. ${cap(num(s.setTotal, { fem: true }))} Runden, je ${dur}${ps}.`);
+  else if (!prev) parts.push(s.section === 'Training' ? `Wir starten mit ${name}, ${dur}${ps}.` : `${name}, ${dur}${ps}.`);
+  else parts.push(vary('timed', [`${name}, ${dur}${ps}.`, `Weiter mit ${name}. ${cap(dur)}${ps}.`, `Jetzt ${name}, ${dur}${ps}.`]));
+  if (s.side) parts.push(vary('startLeft', ['Wir starten links.', 'Links zuerst.', 'Erst links.']));
+  const w = weightTxt(s, s.section === 'Training' && !s.light);
+  if (w) parts.push(`${cap(w)}.`);
+  if (s.section === 'Training') parts.push(tipTxt(s));
+  else if (s.note) parts.push(s.note);
+  return parts.filter(Boolean).join(' ');
+}
+
+function announce(s) {
+  if (s.kind === 'rest') return coach.say(restTxt(s), { interrupt: true });
+  const prev = prevWorkStep(W.i - 1);
+  let txt;
+  if (s.emom) txt = emomTxt(s);
+  else if (s.interval) txt = intervalTxt(s);
+  else if (s.flow) txt = circuitTxt(s, prev);
+  else if (s.ladder) txt = ladderTxt(s);
+  else if (s.mode === 'time') txt = timedTxt(s, prev);
+  else txt = setsTxt(s, prev);
+  const lead = [];
+  if (W.greeting) {
+    lead.push(W.greeting);
+    W.greeting = '';
+    if (s.section === 'Aufwärmen') lead.push(vary('warm', ['Wir starten mit dem Aufwärmen.', 'Erst mal aufwärmen.']));
+  } else lead.push(sectionIntro(s, prev));
+  coach.say([...lead, txt].filter(Boolean).join(' '), { interrupt: true });
+}
+
+/** Zwischenrufe während Countdowns: Halbzeit und zehn Sekunden vor Schluss. */
+function cueDuringCountdown(s, left) {
+  const turn = /Richtung/.test(s.note || '');
+  if (s.kind === 'work' && s.mode === 'time' && !s.emom && !s.interval && s.seconds >= 40 && (turn || !s.side) && !W.halfDone && left <= s.seconds / 2) {
+    W.halfDone = true;
+    if (turn) coach.say(vary('halfTurn', ['Halbzeit. Jetzt andersrum.', 'Halbzeit, Richtung wechseln.']));
+    else coach.say(vary('halfTime', ['Halbzeit.', 'Halbzeit, weiter so.', 'Die Hälfte ist geschafft.']), { ifIdle: true });
+  }
+  if (left <= 10.2 && left > 6 && !W.lastSpoken10) {
+    W.lastSpoken10 = true;
+    let txt = '';
+    if (s.kind === 'rest' && s.seconds >= 30) txt = vary('ten', ['Noch zehn Sekunden, mach dich bereit.', 'Zehn Sekunden. Mach dich bereit.', 'Noch zehn Sekunden.', 'Gleich geht\'s weiter.']);
+    else if (s.emom && s.setNo === 1) txt = 'Zehn Sekunden, gleich kommt Minute zwei.';
+    else if (s.kind === 'work' && s.mode === 'time' && !s.interval && !s.emom && s.seconds >= 60) txt = vary('tenWork', ['Noch zehn Sekunden.', 'Zehn Sekunden noch.']);
+    if (txt) coach.say(txt, { ifIdle: true });
+  }
+}
+
+function enterStep(i, { afterBeep = false } = {}) {
   clearInterval(W.tick);
   if (i >= W.steps.length) return finish();
   W.i = i;
   const s = W.steps[i];
   W.paused = false;
   W.lastSpoken10 = false;
+  W.prevHalf = W.halfDone;
+  W.halfDone = false;
   W.lastWhole = null;
   if (s.kind === 'rest' || s.mode === 'time') {
     W.endAt = Date.now() + s.seconds * 1000;
@@ -104,7 +330,9 @@ function enterStep(i) {
   }
   render();
   $('#player').scrollTop = 0;
-  announce(s);
+  // nach dem Schluss-Signal kurz warten, damit Ton und Ansage sich nicht überlagern
+  if (afterBeep) setTimeout(() => W && W.i === i && announce(s), 450);
+  else announce(s);
   if (s.kind === 'work') coach.vibrate(120);
 }
 
@@ -120,10 +348,7 @@ function onTick() {
   const el2 = $('.pl-elapsed');
   if (el2) el2.textContent = fmt((Date.now() - W.startedAt) / 1000);
 
-  if (left <= 10.2 && left > 4 && !W.lastSpoken10 && s.seconds >= 30) {
-    W.lastSpoken10 = true;
-    if (s.kind === 'rest') coach.say('Noch 10 Sekunden.');
-  }
+  cueDuringCountdown(s, left);
   const whole = Math.ceil(left);
   if (whole !== W.lastWhole) {
     W.lastWhole = whole;
@@ -133,7 +358,7 @@ function onTick() {
     coach.beep({ freq: 990, ms: 350 });
     coach.vibrate([150, 80, 150]);
     if (s.kind === 'work' && s.mode === 'time') W.done[W.i] = s.reps ?? 1;
-    enterStep(W.i + 1);
+    enterStep(W.i + 1, { afterBeep: true });
   }
 }
 
@@ -248,7 +473,6 @@ function onClick(e) {
     case 'done':
       W.done[W.i] = W.done[W.i] ?? s.reps;
       coach.beep({ freq: 880, ms: 100 });
-      if (Math.random() < 0.3 && s.setNo === s.setTotal) coach.say(pick(PRAISE));
       enterStep(W.i + 1);
       break;
     case 'plus':
@@ -325,13 +549,17 @@ function finish(early = false) {
   const results = collectResults();
   const rateable = results.filter((r) => PROGRESSIVE.includes(r.block.type) && r.block.section === undefined);
   const duration = Math.round((Date.now() - W.startedAt) / 1000);
-  coach.say(early ? 'Training beendet.' : 'Stark! Training geschafft. Wie hat es sich angefühlt?', { interrupt: true });
   coach.beep({ freq: 990, ms: 200, times: 3 });
+  const bye = early
+    ? vary('early', ['Okay, wir hören hier auf. Gut, dass du trainiert hast.', 'Training beendet. Jede Einheit zählt.'])
+    : vary('bye', ['Geschafft! Richtig gutes Training heute.', 'Das war\'s. Starke Einheit!', 'Fertig! Richtig gut gemacht heute.']);
 
   const root = $('#player .pl-inner');
   const ratings = {};
   rateable.forEach((r) => (ratings[r.ex] = 'gut'));
   const uniq = [...new Map(rateable.map((r) => [r.ex, r])).values()];
+  // Abschluss-Ansage nach den Schluss-Tönen
+  setTimeout(() => W && coach.say(uniq.length && !early ? `${bye} Sag mir noch kurz, wie schwer es war.` : bye, { interrupt: true }), 700);
 
   root.innerHTML = `
     <header class="pl-head"><span></span><div class="pl-title"><small>Geschafft</small><span>${W.workout.name}</span></div><span></span></header>

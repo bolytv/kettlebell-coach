@@ -13,8 +13,9 @@ const DEFAULT = {
   },
   settings: {
     voice: true,
-    voiceRate: 1.0,
-    voiceName: '',
+    voiceRate: 0.95,
+    voiceName: '', // leer = automatisch beste deutsche Stimme
+    voiceV: 2,
     beep: true,
     vibrate: true,
     cueTips: true,
@@ -37,11 +38,20 @@ function load() {
       ...structuredClone(DEFAULT),
       ...s,
       profile: { ...DEFAULT.profile, ...s.profile },
-      settings: { ...DEFAULT.settings, ...s.settings },
+      settings: migrateSettings({ ...DEFAULT.settings, ...s.settings }, s.settings),
     };
   } catch {
     return structuredClone(DEFAULT);
   }
+}
+
+// Sprechtempo: altes Standardtempo 1,0 auf das natürlichere 0,95 umstellen (einmalig)
+function migrateSettings(set, stored = {}) {
+  if (!stored.voiceV) {
+    if (stored.voiceRate === 1) set.voiceRate = 0.95;
+    set.voiceV = 2;
+  }
+  return set;
 }
 
 export const get = () => state;

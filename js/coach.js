@@ -2,19 +2,149 @@
 import { get } from './store.js';
 
 let audioCtx = null;
-let voices = [];
 let wakeLock = null;
+const hasSpeech = () => 'speechSynthesis' in window;
+
+// ---------------- Stimmen ----------------
+
+// Spaß- und Effektstimmen (macOS/iOS), die für Ansagen nicht taugen
+const NOVELTY = /\b(grandma|grandpa|oma|opa|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|good news|bells|bubbles|jester|organ|superstar|trinoids|whisper|wobble|zarvox|boing|cellos|hysterical|junior|ralph|fred|kathy)\b|eloquence/i;
+const GOOD_NAMES = /\b(anna|helena|martin)\b/i;
+
+/** Qualitätsstufe einer Stimme: 4 Premium · 3 Erweitert · 2 Neural/Online · 1 Google · 0 Standard. */
+export function voiceTier(v) {
+  const id = `${v.name} ${v.voiceURI || ''}`.toLowerCase();
+  if (id.includes('premium')) return 4;
+  if (/enhanced|erweitert|verbessert/.test(id)) return 3;
+  if (/neural|natural|online/.test(id)) return 2;
+  if (id.includes('google')) return 1;
+  return 0;
+}
+
+const voiceScore = (v) =>
+  voiceTier(v) * 100 + (GOOD_NAMES.test(v.name) ? 20 : 0) + (/^de[-_]de/i.test(v.lang) ? 5 : 0) + (v.localService ? 1 : 0);
+
+let voices = []; // deutsche Stimmen, beste zuerst
+const listeners = new Set();
 
 function loadVoices() {
-  if (!('speechSynthesis' in window)) return;
-  voices = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().startsWith('de'));
+  if (!hasSpeech()) return;
+  const all = speechSynthesis.getVoices() || [];
+  const de = all.filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('de') && !NOVELTY.test(`${v.name} ${v.voiceURI || ''}`));
+  // gleiche Stimme nicht doppelt aufführen
+  const seen = new Set();
+  const next = de.filter((v) => { const k = v.voiceURI || v.name; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => voiceScore(b) - voiceScore(a));
+  const changed = next.length !== voices.length || next.some((v, i) => v !== voices[i]);
+  voices = next;
+  if (changed) listeners.forEach((fn) => fn(voices));
 }
-if ('speechSynthesis' in window) {
+
+if (hasSpeech()) {
   loadVoices();
   speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+  // iOS liefert die Liste oft erst verzögert – ein paar Mal nachfragen
+  [250, 800, 2000, 4000].forEach((ms) => setTimeout(() => { if (!voices.length) loadVoices(); }, ms));
 }
 
 export const germanVoices = () => voices;
+/** Wird aufgerufen, sobald sich die Stimmenliste ändert (z. B. verspätet auf iOS). */
+export const onVoices = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+export const voiceId = (v) => v.voiceURI || v.name;
+export const hasGoodVoice = () => voices.some((v) => voiceTier(v) >= 3);
+
+const TIER_LABEL = ['', 'Google', 'Online', 'Erweitert', 'Premium'];
+const REGION = { at: 'Österreich', ch: 'Schweiz', be: 'Belgien', lu: 'Luxemburg', li: 'Liechtenstein' };
+
+/** Lesbare Bezeichnung, z. B. „Anna (Premium) – empfohlen“. */
+export function voiceLabel(v, recommended = false) {
+  const base = v.name.replace(/\s*\(.*\)\s*/g, ' ').replace(/\b(premium|enhanced|erweitert|verbessert)\b/gi, '').replace(/\s+/g, ' ').trim() || v.name;
+  const tags = [TIER_LABEL[voiceTier(v)], REGION[v.lang?.slice(3, 5).toLowerCase()]].filter(Boolean);
+  return `${base}${tags.length ? ` (${tags.join(', ')})` : ''}${recommended ? ' – empfohlen' : ''}`;
+}
+
+function currentVoice() {
+  const want = get().settings.voiceName;
+  return (want && voices.find((v) => voiceId(v) === want || v.name === want)) || voices[0] || null;
+}
+
+// ---------------- Sprechen ----------------
+
+/** Macht Text vorlesbar: keine Abkürzungen, Sonderzeichen oder Klammern. */
+export function speakable(text) {
+  return String(text)
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\bGet-ups?\b/gi, 'Get app')
+    .replace(/\bSquats\b/g, 'Skwotts')
+    .replace(/\bSquat\b/g, 'Skwott')
+    .replace(/\bWdh\./g, 'Wiederholungen')
+    .replace(/(\d)\s?kg\b/g, '$1 Kilo')
+    .replace(/(\d)\s?°/g, '$1 Grad')
+    .replace(/(\d)\s?s\b/g, '$1 Sekunden')
+    .replace(/\s*[–—]\s*/g, ', ')
+    .replace(/\s*[·•|]\s*/g, ', ')
+    .replace(/\s*\/\s*/g, ' ')
+    .replace(/\s*&\s*/g, ' und ')
+    .replace(/[„“”"‚‘’»«›‹]/g, '')
+    .replace(/(\p{L})-(\p{L})/gu, '$1 $2')
+    .replace(/\s+([,.!?:;])/g, '$1')
+    .replace(/([,:;])\s*([.!?])/g, '$2')
+    .replace(/,\s*,/g, ',')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/** Teilt in kurze Sätze – jeder wird eine eigene Ansage, das ergibt natürliche Pausen. */
+const chunks = (text) => speakable(text).split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+
+let buffer = [];
+let flushTimer = null;
+
+function speakChunk(text) {
+  const s = get().settings;
+  const u = new SpeechSynthesisUtterance(text);
+  const v = currentVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'de-DE';
+  u.rate = s.voiceRate || 0.95;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+function flush() {
+  flushTimer = null;
+  buffer.splice(0).forEach(speakChunk);
+}
+
+/**
+ * Spricht einen Text. interrupt: laufende Ansage abbrechen.
+ * ifIdle: nur sprechen, wenn gerade nichts gesagt wird (für Nebenhinweise).
+ */
+export function say(text, { interrupt = false, ifIdle = false } = {}) {
+  const s = get().settings;
+  if (!s.voice || !hasSpeech() || !text) return;
+  if (!voices.length) loadVoices();
+  if (ifIdle && (speechSynthesis.speaking || speechSynthesis.pending || buffer.length)) return;
+  const parts = chunks(text);
+  if (!parts.length) return;
+  if (interrupt) {
+    buffer = [];
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel();
+      // Safari/Chrome verschlucken manchmal eine Ansage direkt nach cancel()
+      clearTimeout(flushTimer);
+      flushTimer = setTimeout(flush, 80);
+    }
+  }
+  buffer.push(...parts);
+  if (!flushTimer) flush();
+}
+
+export function stopSpeech() {
+  buffer = [];
+  clearTimeout(flushTimer);
+  flushTimer = null;
+  if (hasSpeech()) speechSynthesis.cancel();
+}
 
 /** Muss aus einem Tipp/Klick heraus aufgerufen werden (iOS/Android-Vorgabe). */
 export function unlock() {
@@ -22,28 +152,69 @@ export function unlock() {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch { /* kein Audio */ }
-  if ('speechSynthesis' in window) {
-    const u = new SpeechSynthesisUtterance('');
-    u.volume = 0;
-    speechSynthesis.speak(u);
+  if (hasSpeech()) {
+    if (!voices.length) loadVoices();
+    if (!speechSynthesis.speaking) {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
   }
 }
 
-export function say(text, { interrupt = false } = {}) {
-  const s = get().settings;
-  if (!s.voice || !('speechSynthesis' in window) || !text) return;
-  if (interrupt) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'de-DE';
-  u.rate = s.voiceRate || 1;
-  const v = voices.find((x) => x.name === s.voiceName) || voices.find((x) => x.localService) || voices[0];
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
+// ---------------- Formulierungshilfen ----------------
+
+const ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf',
+  'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+const TENS = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+
+/** Zahl als Wort (0–99), sonst Ziffern. fem: „eine“ statt „eins“. */
+export function num(n, { fem = false } = {}) {
+  if (!Number.isInteger(n) || n < 0 || n > 99) return String(n).replace('.', ',');
+  if (n === 1) return fem ? 'eine' : 'eins';
+  if (n < 20) return ONES[n];
+  const t = Math.floor(n / 10), o = n % 10;
+  return o ? `${o === 1 ? 'ein' : ONES[o]}und${TENS[t]}` : TENS[t];
 }
 
-export function stopSpeech() {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** „sechzig Sekunden“ → „eine Minute“ usw. */
+export function duration(sec) {
+  if (sec === 60) return 'eine Minute';
+  if (sec === 90) return 'anderthalb Minuten';
+  if (sec >= 120 && sec % 60 === 0) return `${num(sec / 60)} Minuten`;
+  return `${num(sec)} Sekunden`;
 }
+
+const lastPick = new Map();
+/** Zufällige Variante, aber nie zweimal dieselbe hintereinander (je Schlüssel). */
+export function vary(key, list) {
+  if (list.length === 1) return list[0];
+  const prev = lastPick.get(key);
+  let i;
+  do i = Math.floor(Math.random() * list.length); while (i === prev);
+  lastPick.set(key, i);
+  return list[i];
+}
+
+/** Gewicht gesprochen: meist „16 Kilo“, ab und zu „die Sechzehner“. */
+export function weightPhrase(w) {
+  if (!w) return '';
+  if (Number.isInteger(w) && w >= 4 && w <= 48) return vary('weight', [`mit ${w} Kilo`, `mit ${w} Kilo`, `mit der ${cap(num(w))}er`]);
+  return `mit ${String(w).replace('.', ',')} Kilo`;
+}
+
+/** Übungsname zum Vorlesen (Lautschrift aus `spoken`, sonst Name ohne Klammerzusatz). */
+export const spokenName = (ex) => ex.spoken || speakable(ex.name);
+
+/** Zahl + Übung, z. B. „zehn Swings“ oder „zehn Wiederholungen“. */
+export function repsPhrase(ex, reps, perSide = false) {
+  const what = reps === 1 ? 'eine Wiederholung' : `${num(reps)} ${ex.spokenPlural || 'Wiederholungen'}`;
+  return `${what}${perSide ? ' pro Seite' : ''}`;
+}
+
+// ---------------- Töne, Vibration, Wake Lock ----------------
 
 export function beep({ freq = 880, ms = 150, times = 1, gap = 120 } = {}) {
   if (!get().settings.beep || !audioCtx) return;
@@ -83,6 +254,3 @@ document.addEventListener('visibilitychange', () => {
     keepAwake(true);
   }
 });
-
-/** Zahl als gesprochenes Gewicht, z. B. 16 → „16 Kilo“. */
-export const kiloText = (w) => (w ? `${String(w).replace('.', ',')} Kilo` : '');

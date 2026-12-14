@@ -222,7 +222,7 @@ function renderExercise(id) {
     ${hist.length ? `<section class="card"><h3>Dein Verlauf</h3><ul class="plain">${hist.map((h) => `<li><span>${dateStr(h.date)}</span><span>${h.sets.join(' · ')} Wdh. · ${kg(h.weight)}</span></li>`).join('')}</ul></section>` : ''}
   `;
   view().querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { update(() => (exState(id).weight = Number(b.dataset.w))); route(); }));
-  $('#speak').onclick = () => { coach.unlock(); coach.say(`${e.name}. ${e.cues.join(' ')}`, { interrupt: true }); };
+  $('#speak').onclick = () => { coach.unlock(); coach.say(`${coach.spokenName(e)}. ${e.cues.join(' ')}`, { interrupt: true }); };
 }
 
 // ---------------- Verlauf ----------------
@@ -313,7 +313,6 @@ function renderSetup() {
 
 function renderSettings() {
   const st = get();
-  const voices = coach.germanVoices();
   view().innerHTML = `
     <header class="top"><h1>Einstellungen</h1></header>
     <section class="card"><h3>Meine Kettlebells</h3><div id="bells"></div></section>
@@ -325,8 +324,8 @@ function renderSettings() {
       ${toggle('vibrate', 'Vibration (nur Android)', st.settings.vibrate)}
       ${toggle('warmup', 'Aufwärmen automatisch einbauen', st.settings.warmup)}
       <label class="field">Sprechtempo <input type="range" id="rate" min="0.7" max="1.3" step="0.05" value="${st.settings.voiceRate}"></label>
-      ${voices.length ? `<label class="field">Stimme <select id="voiceName"><option value="">Automatisch</option>${voices.map((v) => `<option ${v.name === st.settings.voiceName ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>` : '<p class="muted small">Keine deutsche Stimme gefunden – auf dem iPhone unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen nachladen.</p>'}
-      <button class="btn ghost" id="test">Ansage testen</button>
+      <div id="voice-box"></div>
+      <button class="btn ghost" id="test">Probehören</button>
     </section>
     <section class="card"><h3>Gewichte & Ziele je Übung</h3>
       <ul class="plain">${Object.entries(st.ex).map(([id, s]) => EX[id] && (EX[id].load !== 'none' || s.reps) ? `<li><span>${EX[id].name}</span><span>${kg(s.weight)}${s.reps ? ` · ${s.reps} Wdh.` : ''}${s.emom ? ` · EMOM ${s.emom}` : ''}${s.ladders ? ` · ${s.ladders} Leitern` : ''}</span></li>` : '').join('') || '<li class="muted">Noch keine – wird nach dem ersten Training gefüllt.</li>'}</ul>
@@ -341,9 +340,10 @@ function renderSettings() {
   bellEditor($('#bells'));
   dayEditor($('#days'));
   view().querySelectorAll('[data-toggle]').forEach((el) => (el.onchange = () => update((s) => (s.settings[el.dataset.toggle] = el.checked))));
-  $('#rate').onchange = (e) => update((s) => (s.settings.voiceRate = Number(e.target.value)));
-  $('#voiceName') && ($('#voiceName').onchange = (e) => update((s) => (s.settings.voiceName = e.target.value)));
-  $('#test').onclick = () => { coach.unlock(); coach.beep({ times: 2 }); coach.say('Goblet Squat. Satz 1 von 3. 10 Wiederholungen, 12 Kilo. Tipp: Knie nach außen.', { interrupt: true }); };
+  $('#rate').onchange = (e) => { update((s) => (s.settings.voiceRate = Number(e.target.value))); preview(); };
+  drawVoices();
+  const off = coach.onVoices(() => ($('#voice-box') ? drawVoices() : off()));
+  $('#test').onclick = preview;
   $('#export').onclick = () => {
     const blob = new Blob([JSON.stringify(get(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -363,6 +363,39 @@ function renderSettings() {
   $('#reset').onclick = () => {
     if (confirm('Wirklich alle Daten (Verlauf, Gewichte, Einstellungen) löschen?')) { resetAll(); location.hash = '#/start'; route(); }
   };
+}
+
+// Typische Coach-Ansagen zum Probehören
+const SAMPLES = [
+  'Goblet Skwott. Drei Sätze, je zehn Wiederholungen, mit 12 Kilo. Denk dran: Knie nach außen.',
+  'Gut gemacht. Kurz durchschnaufen, eine Minute. Als Nächstes: Swings.',
+  'Letzter Satz. Gib alles, aber sauber.',
+  'Noch zehn Sekunden, mach dich bereit.',
+];
+
+function preview() {
+  coach.unlock();
+  coach.say(coach.vary('sample', SAMPLES), { interrupt: true });
+}
+
+const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+
+/** Stimmenauswahl – beste Stimme zuerst, mit Qualitätshinweis. */
+function drawVoices() {
+  const box = $('#voice-box');
+  if (!box) return;
+  const voices = coach.germanVoices();
+  const cur = get().settings.voiceName;
+  const hint = !coach.hasGoodVoice() && isApple()
+    ? `<p class="muted small">Natürlicher klingt eine Premium- oder erweiterte Stimme: in den iPhone-Einstellungen etwa unter Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch z. B. „Anna“ in der Variante Premium oder Erweitert laden. Danach die App neu öffnen.</p>`
+    : '';
+  box.innerHTML = voices.length
+    ? `<label class="field">Stimme <select id="voiceName">
+        <option value="">Automatisch: ${coach.voiceLabel(voices[0])}</option>
+        ${voices.map((v, i) => `<option value="${coach.voiceId(v)}" ${coach.voiceId(v) === cur || v.name === cur ? 'selected' : ''}>${coach.voiceLabel(v, i === 0 && coach.voiceTier(v) > 0)}</option>`).join('')}
+      </select></label>${hint}`
+    : `<p class="muted small">Keine deutsche Stimme gefunden.${isApple() ? ' Auf dem iPhone etwa unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch eine Stimme laden, z. B. „Anna“ (Premium oder Erweitert), und die App neu öffnen.' : ''}</p>`;
+  $('#voiceName') && ($('#voiceName').onchange = (e) => { update((s) => (s.settings.voiceName = e.target.value)); preview(); });
 }
 
 const toggle = (key, label, on) =>

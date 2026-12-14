@@ -70,7 +70,8 @@ export function buildSteps(workout) {
           b.rungs.forEach((r, ri) => {
             setNo++;
             steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps: r, weight: weightFor(b), perSide: ex.unilateral,
-              setNo, setTotal: total, target: n, label: `Leiter ${l + 1}/${n} · Stufe ${r}`, bi, note: b.note, section });
+              setNo, setTotal: total, target: n, label: `Leiter ${l + 1}/${n} · Stufe ${r}`, bi, note: b.note, section,
+              ladder: l + 1, ladders: n, rung: ri, rungs: b.rungs });
             if (ri < b.rungs.length - 1) rest(b.restRung);
           });
           rest(b.rest);
@@ -90,7 +91,8 @@ export function buildSteps(workout) {
           const exId = b.exercises[r % b.exercises.length];
           const side = EX[exId].unilateral ? (Math.floor(r / b.exercises.length) % 2 ? 'rechts' : 'links') : null;
           steps.push({ kind: 'work', mode: 'time', ex: exId, seconds: b.work, weight: weightFor(b, exId), side,
-            setNo: r + 1, setTotal: b.rounds, label: `${b.name} · Runde ${r + 1}/${b.rounds}`, bi, note: b.note, section });
+            setNo: r + 1, setTotal: b.rounds, label: `${b.name} · Runde ${r + 1}/${b.rounds}`, bi, note: b.note, section,
+            interval: b.name, work: b.work, pause: b.rest });
           if (r < b.rounds - 1) rest(b.rest);
         }
         rest(60);
@@ -115,7 +117,7 @@ export function buildSteps(workout) {
           const sides = b.sides ? ['links', 'rechts'] : [null];
           sides.forEach((side, si) => {
             steps.push({ kind: 'work', mode: 'time', ex: b.ex, seconds: b.seconds, weight: weightFor(b), side,
-              setNo: r + 1, setTotal: rounds, bi, note: b.note, section });
+              setNo: r + 1, setTotal: rounds, bi, note: b.note, section, light: b.light });
             if (b.rest && (si < sides.length - 1 || r < rounds - 1)) rest(b.rest);
           });
         }
