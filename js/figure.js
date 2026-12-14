@@ -43,7 +43,7 @@ export const frameCount = (ex) => (IMAGES[ex.id] ? IMAGES[ex.id] : ex.poses.leng
 /** Einzelnes Bild (echtes KI-Bild falls vorhanden, sonst Strichfigur). */
 export function frameHtml(ex, i) {
   if (IMAGES[ex.id]) {
-    return `<img src="img/exercises/${ex.id}-${i + 1}.webp" alt="${ex.name} – Position ${i + 1}" loading="lazy">`;
+    return `<img src="img/exercises/${ex.id}-${i + 1}.webp" alt="${ex.name} – Position ${i + 1}" loading="lazy" decoding="async">`;
   }
   return poseSvg(ex.poses[i]);
 }
@@ -56,15 +56,17 @@ export function visualHtml(ex, { size = 'md', animate = true } = {}) {
   const n = frameCount(ex);
   const frames = Array.from({ length: n }, (_, i) =>
     `<div class="frame${i === 0 ? ' on' : ''}">${frameHtml(ex, i)}</div>`).join('');
-  const placeholder = IMAGES[ex.id] ? '' : '<span class="ph-badge">Platzhalter</span>';
-  return `<div class="visual ${size}" ${animate && n > 1 ? 'data-animate' : ''}>${frames}${placeholder}</div>`;
+  const photo = IMAGES[ex.id] ? ' photo' : '';
+  const placeholder = photo ? '' : '<span class="ph-badge">Platzhalter</span>';
+  return `<div class="visual ${size}${photo}" ${animate && n > 1 ? 'data-animate' : ''}>${frames}${placeholder}</div>`;
 }
 
 /** Statischer Bildstreifen aller Positionen (für die Übungs-Detailseite). */
 export function filmstripHtml(ex) {
   const n = frameCount(ex);
+  const photo = IMAGES[ex.id] ? ' photo' : '';
   return `<div class="filmstrip">${Array.from({ length: n }, (_, i) =>
-    `<figure><div class="visual sm">${frameHtml(ex, i)}</div><figcaption>${i + 1}</figcaption></figure>`).join('')}</div>`;
+    `<figure><div class="visual sm${photo}">${frameHtml(ex, i)}</div><figcaption>${i + 1}</figcaption></figure>`).join('')}</div>`;
 }
 
 let timer = null;

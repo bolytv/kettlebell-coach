@@ -349,6 +349,10 @@ section > .btn:not(.xl), .card > .btn:not(.xl) { margin-top: 8px; }
   letter-spacing: .04em;
   pointer-events: none;
 }
+/* Echte Übungsbilder: heller Hintergrund wie im Bild, damit Ränder unsichtbar bleiben */
+.visual.photo { background: #f0f0f0; }
+.visual.photo img { object-fit: contain; }
+.thumb .visual.photo { background: #f0f0f0; }
 .visual.xs .ph-badge, .visual.sm .ph-badge { display: none; }
 .ex-tile .visual.sm .ph-badge { display: none; }
 
