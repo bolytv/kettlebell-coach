@@ -1,8 +1,8 @@
-import { EXERCISES, EX, CATEGORIES } from '../data/exercises.js';
+import { EXERCISES, EX, CATEGORIES, PACK_HINT } from '../data/exercises.js';
 import { PROGRAMS, PROGRAM, WARMUP, COOLDOWN } from '../data/programs.js';
 import { visualHtml, filmstripHtml, startVisuals } from './figure.js';
 import { get, update, save, exState, bells, programProgress, replaceAll, resetAll } from './store.js';
-import { estimateMinutes, estimateParts, targetFor, weightFor, warmupSet } from './workout.js';
+import { estimateMinutes, estimateParts, targetFor, weightFor, warmupSet, exAt, levelOf } from './workout.js';
 import { startWorkout } from './player.js';
 import * as coach from './coach.js';
 import { ICON } from './icons.js';
@@ -20,6 +20,8 @@ const GOALS = [
 const kg = (w) => (w ? `${String(w).replace('.', ',')} kg` : '–');
 const dateStr = (iso) => new Date(iso).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
 const mins = (s) => `${Math.round(s / 60)} min`;
+// Stufe als Text (Index → „Stufe 3“)
+const stufe = (lv) => `Stufe ${lv + 1}`;
 
 // ---------------- Router ----------------
 
@@ -65,14 +67,16 @@ const EXTRA = {
 
 function extraBlock(b, workout) {
   const { title } = EXTRA[b.type];
+  const base = b.list ?? EXTRA[b.type].list; // eigener Ablauf, z. B. im Körpergewicht-Plan
   // Am Ende des Aufwärmens: Aufwärmsatz der ersten Hauptübung
   const ws = b.type === 'warmup' && warmupSet(workout);
-  const list = ws ? [...EXTRA[b.type].list, ws] : EXTRA[b.type].list;
+  const list = ws ? [...base, ws] : base;
   const min = Math.round(estimateParts({ blocks: list.map((x) => ({ ...x, section: title })) })[title] / 60);
   const items = list.map((x) => {
-    const e = EX[x.ex];
+    const e = EX[x.ex].levels ? exAt(x.ex, x.level ?? levelOf(x.ex)) : EX[x.ex];
+    const what = e.levels ? (x.level < levelOf(x.ex) ? 'eine Stufe leichter' : stufe(e.level)) : x.weight ? kg(x.weight) : 'ohne Kettlebell';
     const sub = x.type === 'warmset'
-      ? `Aufwärmsatz · ${x.reps} Wdh.${e.unilateral ? ' je Seite' : ''} · ${x.weight ? kg(x.weight) : 'ohne Kettlebell'}`
+      ? `Aufwärmsatz · ${x.reps} Wdh.${e.unilateral ? ' je Seite' : ''} · ${what}`
       : `${x.seconds} s${x.sides ? ' je Seite' : ''}`;
     return `<li><a href="#/uebung/${x.ex}" class="thumb">${visualHtml(e, { size: 'xs', animate: false })}</a>
       <div><b>${e.name}</b><br><small>${sub}</small></div></li>`;
@@ -84,11 +88,21 @@ function extraBlock(b, workout) {
 
 function blockSummary(b) {
   if (b.type === 'rest') return { title: 'Pause', sub: `${b.seconds} s` };
-  if (b.type === 'interval') return { title: b.name, sub: `${b.rounds} × ${b.work} s Arbeit / ${b.rest} s Pause · ${b.exercises.map((e) => EX[e].name).join(' ↔ ')}`, ex: b.exercises[0] };
+  if (b.type === 'interval') return { title: b.name, sub: `${b.rounds} × ${b.work} s Arbeit / ${b.rest} s Pause · ${b.exercises.map((e) => exAt(e).name).join(' ↔ ')}`, ex: b.exercises[0] };
   if (b.type === 'circuit') return { title: `Zirkel · ${b.rounds} Runden`, sub: b.items.map((i) => `${i.reps ?? i.seconds + ' s'} ${EX[i.ex].name}`).join(', '), ex: b.items[0].ex };
-  const ex = EX[b.ex];
+  if (b.type === 'pair') {
+    // Supersatz: je Übung aktuelles Ziel und Stufe
+    const parts = b.items.map((it) => {
+      const e = exAt(it.ex);
+      const reps = targetFor({ type: 'sets', ex: it.ex, reps: it.reps });
+      return `${reps}${e.unilateral ? ' je Seite' : ''} ${e.name}${e.levels ? ` (${stufe(e.level)})` : ''}`;
+    });
+    return { title: `${b.name} · ${b.rounds} Runden${b.intervall ? ', kurze Pausen' : ''}`, sub: parts.join(' ↔ '),
+      hint: `Ziel ${b.items.map((it) => `${it.reps[0]}–${it.reps[1]}`).join(' / ')} Wdh.`, ex: b.items[0].ex };
+  }
+  const ex = exAt(b.ex, b.level ?? levelOf(b.ex));
   const w = weightFor(b);
-  const wTxt = w ? ` · ${kg(w)}` : ex.bodyweightStart ? ' · ohne Kettlebell' : '';
+  const wTxt = w ? ` · ${kg(w)}` : ex.levels ? ` · ${stufe(ex.level)}` : ex.bodyweightStart ? ' · ohne Kettlebell' : '';
   const side = ex.unilateral ? ' pro Seite' : '';
   if (b.type === 'sets') return { title: ex.name, sub: `${b.sets} × ${targetFor(b)} Wdh.${side}${wTxt}`, hint: `Ziel ${b.reps[0]}–${b.reps[1]}`, ex: b.ex };
   if (b.type === 'ladder') return { title: ex.name, sub: `${targetFor(b)} Leitern (${b.rungs.join('-')})${side}${wTxt}`, hint: `Ziel ${b.ladders[0]}–${b.ladders[1]} Leitern`, ex: b.ex };
@@ -103,7 +117,7 @@ function workoutList(workout, showHints = false) {
     if (b.type === 'warmup' && !warm) return ''; // Aufwärmen in den Einstellungen ausgeschaltet
     if (EXTRA[b.type]) return extraBlock(b, workout);
     const s = blockSummary(b);
-    const pic = s.ex ? `<a href="#/uebung/${s.ex}" class="thumb">${visualHtml(EX[s.ex], { size: 'xs', animate: false })}</a>` : `<span class="thumb icon">${b.type === 'rest' ? ICON.pause : ICON.flame}</span>`;
+    const pic = s.ex ? `<a href="#/uebung/${s.ex}" class="thumb">${visualHtml(exAt(s.ex), { size: 'xs', animate: false })}</a>` : `<span class="thumb icon">${b.type === 'rest' ? ICON.pause : ICON.flame}</span>`;
     return `<li>${pic}<div><b>${s.title}</b><br><small>${s.sub}</small>${showHints && s.hint ? `<br><small class="muted">${s.hint}</small>` : ''}</div></li>`;
   }).join('')}</ul>`;
 }
@@ -235,20 +249,33 @@ function renderExercise(id) {
   const e = Object.hasOwn(EX, id) && EX[id];
   if (!e) return (location.hash = '#/uebungen');
   const s = exState(id);
+  const lv = levelOf(id);
+  const cur = exAt(id, lv); // Stufen-Übung: Bilder der aktuellen Stufe
   const hist = get().history.flatMap((h) => h.entries.filter((en) => en.ex === id && en.sets?.length).map((en) => ({ ...en, date: h.date }))).slice(0, 8);
   view().innerHTML = `
     <header class="top"><a href="#/uebungen" class="back">‹ Zurück</a><h1>${e.name}</h1><p class="muted small">${e.en} · ${e.muscles}</p></header>
-    ${visualHtml(e, { size: 'lg' })}
-    ${filmstripHtml(e)}
+    ${visualHtml(cur, { size: 'lg' })}
+    ${filmstripHtml(cur)}
+    ${e.levels ? `<section class="card"><h3>Stufen</h3>
+      <p class="muted small">Deine Stufe: <b>${stufe(lv)} · ${cur.name}</b>${s.reps ? ` · Ziel ${s.reps} Wdh.` : ''}. Hast du das obere Ziel geschafft, schlägt dir der Trainer die nächste Stufe vor. Tippe auf eine Stufe, um selbst zu wechseln.</p>
+      <ol class="levels">${e.levels.map((l, i) => `<li><button class="${i === lv ? 'on' : ''}" data-lv="${i}"><b>${i + 1} · ${l.name}</b><small>${l.hint}</small></button></li>`).join('')}</ol>
+      ${e.levels.some((l) => /Rucksack/.test(l.name + l.hint)) ? `<p class="muted small">${PACK_HINT}</p>` : ''}</section>` : ''}
     ${e.load !== 'none' ? `<section class="card row-between"><div><small class="muted">Dein Gewicht</small><br><b>${s.weight ? kg(s.weight) : 'ohne Kettlebell'}</b>${s.reps ? ` · Ziel ${s.reps} Wdh.` : ''}</div>
       <div class="chips">${e.bodyweightStart ? `<button class="chip ${s.weight === 0 ? 'on' : ''}" data-w="0">ohne</button>` : ''}${bells().map((b) => `<button class="chip ${b === s.weight ? 'on' : ''}" data-w="${b}">${b}</button>`).join('')}</div></section>` : ''}
     <section class="card"><h3>So geht's</h3><ol>${e.steps.map((x) => `<li>${x}</li>`).join('')}</ol></section>
     <section class="card"><h3>Trainer-Hinweise</h3><ul class="cues">${e.cues.map((x) => `<li>${x}</li>`).join('')}</ul>
       <button class="btn ghost small" id="speak">Vorlesen</button></section>
     <section class="card warn"><h3>Typische Fehler</h3><ul>${e.mistakes.map((x) => `<li>${x}</li>`).join('')}</ul></section>
-    ${hist.length ? `<section class="card"><h3>Dein Verlauf</h3><ul class="plain">${hist.map((h) => `<li><span>${dateStr(h.date)}</span><span>${h.sets.join(' · ')} Wdh. · ${kg(h.weight)}</span></li>`).join('')}</ul></section>` : ''}
+    ${hist.length ? `<section class="card"><h3>Dein Verlauf</h3><ul class="plain">${hist.map((h) => `<li><span>${dateStr(h.date)}</span><span>${h.sets.join(' · ')} Wdh. · ${Number.isInteger(h.level) ? stufe(h.level) : kg(h.weight)}</span></li>`).join('')}</ul></section>` : ''}
   `;
   view().querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { update(() => (exState(id).weight = Number(b.dataset.w))); route(); }));
+  // Stufe wechseln: Ziel wieder unten beginnen, Fehlversuche zurücksetzen
+  view().querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => {
+    const n = Number(b.dataset.lv);
+    if (n === lv) return;
+    update(() => { const st = exState(id); st.level = n; delete st.reps; delete st.ladders; st.fails = 0; });
+    route();
+  }));
   $('.back').onclick = (ev) => { if (inAppNav > 0) { ev.preventDefault(); history.back(); } };
   $('#speak').onclick = () => { coach.unlock(); coach.say(`${coach.spokenName(e)}. ${e.cues.join(' ')}`, { interrupt: true }); };
 }
@@ -269,7 +296,7 @@ function renderHistory() {
     ${h.length ? h.map((x) => `
       <details class="card hist">
         <summary><div><b>${x.workoutName}</b><br><small class="muted">${dateStr(x.date)} · ${mins(x.duration)}${x.volume ? ` · ${x.volume.toLocaleString('de-DE')} kg` : ''}${x.early ? ' · vorzeitig beendet' : ''}</small></div></summary>
-        <ul class="plain">${x.entries.map((en) => `<li><span>${EX[en.ex]?.name ?? en.ex}</span><span>${en.sets?.length ? en.sets.join(' · ') + ' Wdh.' : en.seconds ? en.seconds + ' s' : ''}${en.weight ? ' · ' + kg(en.weight) : ''}${en.rating ? ` · ${en.rating}` : ''}</span></li>`).join('')}</ul>
+        <ul class="plain">${x.entries.map((en) => `<li><span>${EX[en.ex]?.name ?? en.ex}</span><span>${en.sets?.length ? en.sets.join(' · ') + ' Wdh.' : en.seconds ? en.seconds + ' s' : ''}${en.weight ? ' · ' + kg(en.weight) : ''}${Number.isInteger(en.level) ? ' · ' + stufe(en.level) : ''}${en.rating ? ` · ${en.rating}` : ''}</span></li>`).join('')}</ul>
         <button class="link danger" data-del="${x.id}">Eintrag löschen</button>
       </details>`).join('') : '<p class="muted">Noch keine Trainings. Dein erstes wartet unter „Heute“.</p>'}
   `;
@@ -355,8 +382,8 @@ function renderSettings() {
       <div id="voice-box"></div>
       <button class="btn ghost" id="test">Probehören</button>
     </section>
-    <section class="card"><h3>Gewichte & Ziele je Übung</h3>
-      <ul class="plain">${Object.entries(st.ex).map(([id, s]) => EX[id] && (EX[id].load !== 'none' || s.reps) ? `<li><span>${EX[id].name}</span><span>${kg(s.weight)}${s.reps ? ` · ${s.reps} Wdh.` : ''}${s.emom ? ` · EMOM ${s.emom}` : ''}${s.ladders ? ` · ${s.ladders} Leitern` : ''}</span></li>` : '').join('') || '<li class="muted">Noch keine – wird nach dem ersten Training gefüllt.</li>'}</ul>
+    <section class="card"><h3>Gewichte, Stufen & Ziele je Übung</h3>
+      <ul class="plain">${Object.entries(st.ex).map(([id, s]) => EX[id] && (EX[id].load !== 'none' || s.reps || (EX[id].levels && Number.isInteger(s.level))) ? `<li><span>${EX[id].name}</span><span>${EX[id].levels ? stufe(levelOf(id)) : kg(s.weight)}${s.reps ? ` · ${s.reps} Wdh.` : ''}${s.emom ? ` · EMOM ${s.emom}` : ''}${s.ladders ? ` · ${s.ladders} Leitern` : ''}</span></li>` : '').join('') || '<li class="muted">Noch keine – wird nach dem ersten Training gefüllt.</li>'}</ul>
     </section>
     <section class="card"><h3>Datensicherung</h3>
       <p class="muted small">Deine Daten liegen nur auf diesem Gerät. Exportiere regelmäßig eine Sicherung.</p>

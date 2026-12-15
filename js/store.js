@@ -24,7 +24,7 @@ const DEFAULT = {
   },
   activeProgram: 'grundlagen',
   progress: {}, // programId → { done: Anzahl absolvierter Einheiten, startedAt }
-  ex: {}, // exerciseId → { weight, reps, emom, ladders, fails }
+  ex: {}, // exerciseId → { weight, reps, emom, ladders, fails, level } (level: Stufe bei Körpergewicht-Übungen)
   history: [],
 };
 
@@ -69,6 +69,7 @@ const arr = (v) => (Array.isArray(v) ? v : []);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const numOr = (v, d, min = 0, max = Infinity) => (isNum(v) ? Math.min(max, Math.max(min, v)) : d);
 const isWeight = (v) => isNum(v) && v > 0 && v <= 100;
+const isLevel = (v, n = 20) => Number.isInteger(v) && v >= 0 && v < n;
 
 /** Bringt beliebige (auch fremde) Daten in die erwartete Form. Unbekannte Felder bleiben erhalten. */
 function normalize(input) {
@@ -98,6 +99,12 @@ function normalize(input) {
     if (!Object.hasOwn(EX, id)) continue;
     const o = { ...obj(e) };
     for (const f of ['weight', 'reps', 'emom', 'ladders', 'fails']) if (f in o && !isNum(o[f])) delete o[f];
+    // Zahlen begrenzen (echte Werte liegen weit darunter)
+    if ('weight' in o) o.weight = numOr(o.weight, 0, 0, 100);
+    for (const f of ['reps', 'emom', 'ladders']) if (f in o) o[f] = Math.round(numOr(o[f], 0, 0, 999));
+    if ('fails' in o) o.fails = Math.round(numOr(o.fails, 0, 0, 99));
+    // Stufe nur bei Stufen-Übungen und nur als gültiger Index
+    if ('level' in o && !(EX[id].levels && isLevel(o.level, EX[id].levels.length))) delete o.level;
     ex[id] = o;
   }
 
@@ -113,7 +120,8 @@ function normalize(input) {
       const o = { ...en, ex: typeof en.ex === 'string' ? en.ex : '' };
       if ('sets' in o) o.sets = arr(o.sets).filter(isNum);
       for (const f of ['weight', 'seconds']) if (f in o && !isNum(o[f])) delete o[f];
-      if ('rating' in o && typeof o.rating !== 'string') delete o.rating;
+      if ('rating' in o && !['leicht', 'gut', 'schwer'].includes(o.rating)) delete o.rating;
+      if ('level' in o && !isLevel(o.level, EX[o.ex]?.levels?.length ?? 0)) delete o.level;
       return o;
     }),
   }));

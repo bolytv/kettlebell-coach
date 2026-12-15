@@ -16,14 +16,50 @@ export function targetFor(block) {
 }
 
 export function weightFor(block, exId = block.ex) {
-  if (EX[exId]?.load === 'none') return 0;
+  if (EX[exId]?.load === 'none' || block.bw) return 0; // bw: Block ohne Kettlebell (Körpergewicht-Plan)
   if (block.light) return lightest();
   return exState(exId).weight;
 }
 
-// Blöcke des Haupttrainings, die eine Kettlebell-Hauptübung enthalten können
-const MAIN = ['sets', 'ladder', 'emom', 'interval', 'circuit'];
-const blockExercises = (b) => (b.type === 'interval' ? b.exercises : b.type === 'circuit' ? b.items.map((i) => i.ex) : [b.ex]);
+// ---------- Stufen (Körpergewicht-Übungen) ----------
+
+/** Aktuelle Stufe (Index) einer Stufen-Übung, sonst null. */
+export function levelOf(exId) {
+  const ex = EX[exId];
+  if (!ex?.levels) return null;
+  const lv = exState(exId).level;
+  return clamp(Number.isInteger(lv) ? lv : ex.start ?? 0, 0, ex.levels.length - 1);
+}
+
+/**
+ * Übung in einer bestimmten Stufe: Name, Aussprache, Bilder und Seitigkeit der Stufe.
+ * Übungen ohne Stufen kommen unverändert zurück.
+ */
+export function exAt(exId, level = levelOf(exId)) {
+  const ex = EX[exId];
+  if (!ex?.levels || level === null || level === undefined) return ex;
+  const lv = clamp(level, 0, ex.levels.length - 1);
+  const L = ex.levels[lv];
+  return {
+    ...ex,
+    name: L.name,
+    spoken: L.spoken,
+    spokenPlural: L.spokenPlural ?? ex.spokenPlural,
+    unilateral: L.unilateral ?? ex.unilateral,
+    poses: L.poses ?? ex.poses,
+    img: L.img ?? ex.id,
+    level: lv,
+    hint: L.hint,
+    baseName: ex.name,
+  };
+}
+
+/** Stufe eines Blocks bzw. Block-Eintrags: fest im Plan (z. B. im Aufwärmen) oder die aktuelle. */
+const blockLevel = (b, exId = b.ex) => (EX[exId]?.levels ? (b.level ?? levelOf(exId)) : null);
+
+// Blöcke des Haupttrainings, die eine Kettlebell- oder Stufen-Hauptübung enthalten können
+const MAIN = ['sets', 'ladder', 'emom', 'interval', 'circuit', 'pair'];
+const blockExercises = (b) => (b.type === 'interval' ? b.exercises : b.type === 'circuit' || b.type === 'pair' ? b.items.map((i) => i.ex) : [b.ex]);
 // Wiederholungen im Aufwärmsatz (Get-up: 1 je Seite), sonst etwa 5
 const WARM_REPS = { getup: 1 };
 
@@ -31,15 +67,21 @@ const WARM_REPS = { getup: 1 };
  * Aufwärmsatz (RAMP: „Potentiate“): ein leichter Satz der ersten Kettlebell-Hauptübung am Ende des Aufwärmens.
  * Gewicht: die nächstleichtere Kettlebell; gibt es keine, dasselbe Gewicht mit weniger Wiederholungen.
  * Übungen, die ohne Kettlebell starten (bodyweightStart), immer ohne Kettlebell.
- * Gibt null zurück, wenn die Einheit kein Aufwärmen oder keine Kettlebell-Hauptübung hat (z. B. Mobilität).
+ * Stufen-Übungen (Körpergewicht): die nächstleichtere Stufe; auf der ersten Stufe weniger Wiederholungen.
+ * Gibt null zurück, wenn die Einheit kein Aufwärmen oder keine passende Hauptübung hat (z. B. Mobilität).
  */
 export function warmupSet(workout) {
   if (!workout.blocks.some((b) => b.type === 'warmup')) return null;
   for (const b of workout.blocks) {
     if (!MAIN.includes(b.type)) continue;
-    const exId = blockExercises(b).find((id) => EX[id] && EX[id].load !== 'none');
+    const exId = blockExercises(b).find((id) => EX[id] && (EX[id].levels || (EX[id].load !== 'none' && !b.bw)));
     if (!exId) continue;
     const ex = EX[exId];
+    if (ex.levels) {
+      const lv = blockLevel(b, exId);
+      return { type: 'warmset', ex: exId, reps: lv > 0 ? 5 : 3, weight: 0, level: Math.max(0, lv - 1), section: 'Aufwärmen',
+        note: lv > 0 ? 'Eine Stufe leichter, locker – zählt nicht als Arbeitssatz.' : 'Locker, Technik einschleifen – zählt nicht als Arbeitssatz.' };
+    }
     const work = weightFor(b, exId);
     const lighter = ex.bodyweightStart ? 0 : nextBell(work, -1);
     const reps = WARM_REPS[exId] ?? (lighter === null ? 3 : 5);
@@ -55,11 +97,11 @@ function expandBlocks(blocks) {
   for (const b of blocks) {
     if (b.type === 'warmup') {
       if (!warm) continue;
-      out.push(...WARMUP.map((x) => ({ ...x, section: 'Aufwärmen' })));
+      out.push(...(b.list ?? WARMUP).map((x) => ({ ...x, section: 'Aufwärmen' })));
       const ws = warmupSet({ blocks });
       if (ws) out.push(ws);
     }
-    else if (b.type === 'cooldown') out.push(...COOLDOWN.map((x) => ({ ...x, section: 'Cool-down' })));
+    else if (b.type === 'cooldown') out.push(...(b.list ?? COOLDOWN).map((x) => ({ ...x, section: 'Cool-down' })));
     else out.push(b);
   }
   return out;
@@ -72,6 +114,9 @@ export const REST = {
   change: 90, // beim Wechsel zur nächsten Übung im Haupttraining
   section: 30, // Aufwärmen → Training → Cool-down
   prep: 10, // Übergang: in Position gehen, bevor ein Countdown startet
+  pair: 20, // Supersatz: Wechsel zur zweiten Übung (andere Muskeln, kurz umbauen)
+  pairRound: 60, // Supersatz: Pause nach jeder Runde
+  flow: 15, // Intervall-Paar: kurze Übergänge zwischen allen Sätzen
 };
 
 // Leichte Zeitübungen (Dehnen, Mobilität) – danach braucht es keine Erholungspause.
@@ -119,22 +164,24 @@ export function buildSteps(workout) {
 
   blocks.forEach((b, bi) => {
     const section = b.section || 'Training';
-    const ex = b.ex && EX[b.ex];
+    const level = b.ex ? blockLevel(b) : null;
+    const ex = b.ex && exAt(b.ex, level); // Stufen-Übungen: Seitigkeit der Stufe
     if (bi > 0) rest(gapBetween(blocks[bi - 1], b, workout));
+    const first = steps.length;
     switch (b.type) {
       case 'sets': {
         const reps = targetFor(b);
         for (let i = 0; i < b.sets; i++) {
           if (i) rest(ex.unilateral ? REST.set : REST.setBoth);
           steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps, target: reps, weight: weightFor(b), perSide: ex.unilateral,
-            setNo: i + 1, setTotal: b.sets, bi, note: b.note, section });
+            setNo: i + 1, setTotal: b.sets, bi, note: b.note, section, level });
         }
         break;
       }
       case 'warmset': {
         // zählt nicht für Verlauf, Volumen und Steigerung (siehe player.js)
         steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps: b.reps, target: b.reps, weight: b.weight, perSide: ex.unilateral,
-          setNo: 1, setTotal: 1, bi, label: 'Aufwärmsatz', note: b.note, section, warmupSet: true });
+          setNo: 1, setTotal: 1, bi, label: 'Aufwärmsatz', note: b.note, section, warmupSet: true, level, fixedLevel: level !== null });
         break;
       }
       case 'ladder': {
@@ -147,8 +194,8 @@ export function buildSteps(workout) {
             if (ri) rest(Math.min(b.restRung ?? REST.set, REST.set));
             setNo++;
             steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps: r, weight: weightFor(b), perSide: ex.unilateral,
-              setNo, setTotal: total, target: n, label: `Leiter ${l + 1}/${n} · Stufe ${r}`, bi, note: b.note, section,
-              ladder: l + 1, ladders: n, rung: ri, rungs: b.rungs });
+              setNo, setTotal: total, target: n, label: `Leiter ${l + 1}/${n} · ${level === null ? 'Stufe' : 'Sprosse'} ${r}`, bi, note: b.note, section,
+              ladder: l + 1, ladders: n, rung: ri, rungs: b.rungs, level });
           });
         }
         break;
@@ -157,17 +204,18 @@ export function buildSteps(workout) {
         const reps = targetFor(b);
         for (let m = 0; m < b.minutes; m++) {
           steps.push({ kind: 'work', mode: 'time', ex: b.ex, seconds: 60, reps, target: reps, weight: weightFor(b), emom: true,
-            setNo: m + 1, setTotal: b.minutes, label: `EMOM · Minute ${m + 1}/${b.minutes}`, bi, note: b.note, section });
+            setNo: m + 1, setTotal: b.minutes, label: `EMOM · Minute ${m + 1}/${b.minutes}`, bi, note: b.note, section, level });
         }
         break;
       }
       case 'interval': {
         for (let r = 0; r < b.rounds; r++) {
           const exId = b.exercises[r % b.exercises.length];
-          const side = EX[exId].unilateral ? (Math.floor(r / b.exercises.length) % 2 ? 'rechts' : 'links') : null;
+          const lv = blockLevel({}, exId);
+          const side = exAt(exId, lv).unilateral ? (Math.floor(r / b.exercises.length) % 2 ? 'rechts' : 'links') : null;
           steps.push({ kind: 'work', mode: 'time', ex: exId, seconds: b.work, weight: weightFor(b, exId), side,
             setNo: r + 1, setTotal: b.rounds, label: `${b.name} · Runde ${r + 1}/${b.rounds}`, bi, note: b.note, section,
-            interval: b.name, work: b.work, pause: b.rest });
+            interval: b.name, work: b.work, pause: b.rest, level: lv });
           if (r < b.rounds - 1) rest(b.rest);
         }
         break;
@@ -175,10 +223,11 @@ export function buildSteps(workout) {
       case 'circuit': {
         for (let r = 0; r < b.rounds; r++) {
           b.items.forEach((it) => {
-            const e = EX[it.ex];
+            const lv = blockLevel(it);
+            const e = exAt(it.ex, lv);
             steps.push({ kind: 'work', mode: it.seconds ? 'time' : 'reps', ex: it.ex, reps: it.reps, seconds: it.seconds,
               weight: weightFor(b, it.ex), perSide: e.unilateral, setNo: r + 1, setTotal: b.rounds,
-              label: `Zirkel · Runde ${r + 1}/${b.rounds}`, bi, note: b.note, section, flow: true });
+              label: `Zirkel · Runde ${r + 1}/${b.rounds}`, bi, note: b.note, section, flow: true, level: lv });
           });
           if (r < b.rounds - 1) rest(b.rest);
         }
@@ -191,8 +240,30 @@ export function buildSteps(workout) {
           if (r) rest(Math.min(b.rest ?? REST.set, REST.set));
           for (const side of b.sides ? ['links', 'rechts'] : [null]) {
             steps.push({ kind: 'work', mode: 'time', ex: b.ex, seconds: b.seconds, weight: weightFor(b), side,
-              setNo: r + 1, setTotal: rounds, bi, note: b.note, section, light: b.light });
+              setNo: r + 1, setTotal: rounds, bi, note: b.note, section, light: b.light, level, fixedLevel: b.level !== undefined });
           }
+        }
+        break;
+      }
+      case 'pair': {
+        // Supersatz bzw. Intervall-Paar: zwei Übungen im Wechsel, jede mit eigenem Ziel (Doppel-Progression).
+        // Pausen: Supersatz 20 s zum Wechsel, 60 s nach jeder Runde; Intervall-Paar durchgehend 15 s.
+        const between = b.intervall ? REST.flow : REST.pair;
+        const after = b.intervall ? REST.flow : REST.pairRound;
+        const items = b.items.map((it) => {
+          const lv = blockLevel(it);
+          // eigener Block je Übung: für Ziel, Bewertung und Steigerung wie bei normalen Sätzen
+          const blk = { type: 'sets', ex: it.ex, sets: b.rounds, reps: it.reps, bw: b.bw };
+          return { it, lv, e: exAt(it.ex, lv), blk, reps: targetFor(blk) };
+        });
+        for (let r = 0; r < b.rounds; r++) {
+          if (r) rest(after);
+          items.forEach((x, k) => {
+            if (k) rest(between);
+            steps.push({ kind: 'work', mode: 'reps', ex: x.it.ex, reps: x.reps, target: x.reps, weight: weightFor(b, x.it.ex),
+              perSide: x.e.unilateral, setNo: r + 1, setTotal: b.rounds, label: `${b.name} · Runde ${r + 1}/${b.rounds}`,
+              bi, note: x.it.note ?? b.note, section, pair: b.name, pairIdx: k, pairSize: items.length, level: x.lv, blk: x.blk });
+          });
         }
         break;
       }
@@ -200,6 +271,8 @@ export function buildSteps(workout) {
         rest(b.seconds);
         break;
     }
+    // Block ohne Kettlebell: im Trainer keine Gewichtsauswahl
+    if (b.bw) for (let j = first; j < steps.length; j++) if (steps[j].kind === 'work') steps[j].bw = true;
   });
   // keine Pause am Ende
   while (steps.length && steps[steps.length - 1].kind === 'rest') steps.pop();
@@ -207,7 +280,8 @@ export function buildSteps(workout) {
 }
 
 // Sekunden pro Wiederholung (gemessen an ruhigem, sauberem Tempo); sonst 2,5 s
-const TEMPO = { swing: 1.8, 'one-arm-swing': 1.8, 'high-pull': 2, snatch: 2.2, getup: 35, windmill: 5, 'glute-bridge': 3, 'dead-bug': 3 };
+const TEMPO = { swing: 1.8, 'one-arm-swing': 1.8, 'high-pull': 2, snatch: 2.2, getup: 35, windmill: 5, 'glute-bridge': 3, 'dead-bug': 3,
+  bridge: 3, 'back-extension': 3, 'pike-pushup': 3, ytw: 6, 'split-squat': 3 };
 
 /** Geschätzte Dauer eines Schritts in Sekunden (bei Wdh.: Ansage, Griff, ggf. Seitenwechsel). */
 export function stepSeconds(s) {
@@ -244,7 +318,9 @@ export const PROGRESSIVE = ['sets', 'ladder', 'emom'];
  * erst das Ziel (Wdh., EMOM-Wdh., Leitern) bis zum oberen Ende steigern – um 1 (gut) bzw. 2 (leicht),
  * mindestens aber auf die Zahl, die in allen Sätzen geschafft wurde –
  * dann die nächstschwerere Kettlebell und wieder unten beginnen.
- * results: [{ block, weight, done:[reps…], target, rating:'leicht'|'gut'|'schwer' }]
+ * Stufen-Übungen (Körpergewicht): statt der nächsten Kettlebell die nächste Stufe. Wer schon in allen
+ * Sätzen das obere Ende geschafft hat, steigt direkt auf. Bei wiederholten Problemen eine Stufe zurück.
+ * results: [{ block, weight, level, done:[reps…], target, rating:'leicht'|'gut'|'schwer' }]
  */
 export function suggestions(results) {
   const out = [];
@@ -254,24 +330,34 @@ export function suggestions(results) {
     if (!PROGRESSIVE.includes(b.type) || seen.has(b.ex)) continue;
     seen.add(b.ex);
     const ex = EX[b.ex];
+    const levels = ex.levels;
     const field = b.type === 'sets' ? 'reps' : b.type === 'emom' ? 'emom' : 'ladders';
     const [lo, hi] = b.type === 'ladder' ? b.ladders : b.reps;
     const unit = field === 'ladders' ? 'Leitern' : field === 'emom' ? 'Wdh. pro Minute' : 'Wdh.';
     const allHit = b.type === 'sets' ? r.done.every((d) => d >= r.target) : true;
     const cur = { weight: r.weight, value: r.target };
+    if (levels) cur.level = Number.isInteger(r.level) ? r.level : levelOf(b.ex);
     let next = { ...cur };
     let text = '';
     let fails = exState(b.ex).fails || 0;
+    const lvName = (lv) => `Stufe ${lv + 1}: ${levels[lv].name}`;
+    const levelUp = () => {
+      next = { ...cur, level: cur.level + 1, value: lo };
+      text = `Ziel erreicht! Weiter mit ${lvName(next.level)}, ${lo} ${unit}.`;
+    };
 
     if (r.rating !== 'schwer' && allHit) {
       fails = 0;
-      if (cur.value < hi) {
-        // Mehr geschafft als geplant? Dann zählt, was in allen Sätzen drin war.
-        const got = b.type === 'sets' && r.done.length ? Math.min(...r.done) : 0;
+      // Mehr geschafft als geplant? Dann zählt, was in allen Sätzen drin war.
+      const got = b.type === 'sets' && r.done.length ? Math.min(...r.done) : 0;
+      if (levels && cur.level < levels.length - 1 && (cur.value >= hi || got >= hi)) levelUp();
+      else if (cur.value < hi) {
         next.value = Math.min(hi, Math.max(cur.value + (r.rating === 'leicht' ? 2 : 1), got));
         text = got > cur.value
           ? `Du hast ${r.done.length > 1 ? 'in jedem Satz ' : ''}${got} geschafft – nächstes Mal ${next.value} ${unit}.`
           : `Nächstes Mal ${next.value} ${unit}.`;
+      } else if (levels) {
+        text = 'Höchste Stufe und oberes Ziel erreicht. Mach es schwerer: drei Sekunden absenken und unten kurz halten.';
       } else {
         const heavier = nextBell(cur.weight, 1);
         if (heavier && ex.load !== 'none') {
@@ -289,6 +375,12 @@ export function suggestions(results) {
         next.value = cur.value - 1;
         text = `Zweimal zu schwer – wir gehen auf ${next.value} ${unit} zurück.`;
         fails = 0;
+      } else if (fails >= 2 && levels) {
+        if (cur.level > 0) {
+          next = { ...cur, level: cur.level - 1, value: hi };
+          text = `Zweimal zu schwer – zurück zu ${lvName(next.level)}, sauber bis ${hi} ${unit}.`;
+        } else text = 'Bleib beim aktuellen Ziel und achte auf saubere Technik.';
+        fails = 0;
       } else if (fails >= 2 && cur.value <= lo) {
         const lighter = nextBell(cur.weight, -1);
         if (lighter) {
@@ -298,12 +390,12 @@ export function suggestions(results) {
         } else text = 'Bleib beim aktuellen Ziel und achte auf saubere Technik.';
         fails = 0;
       } else {
-        text = 'Ziel bleibt gleich – Technik vor Gewicht.';
+        text = levels ? 'Ziel bleibt gleich – sauber vor schwer.' : 'Ziel bleibt gleich – Technik vor Gewicht.';
       }
     }
     out.push({
-      ex: b.ex, name: ex.name, field, cur, next, fails, text: text.replace(/\.\./g, '.'),
-      changed: next.weight !== cur.weight || next.value !== cur.value,
+      ex: b.ex, name: ex.name, field, cur, next, fails, text: text.replace(/\.\./g, '.'), bw: !!b.bw,
+      changed: next.weight !== cur.weight || next.value !== cur.value || next.level !== cur.level,
     });
   }
   return out;

@@ -6,11 +6,17 @@
 //  interval { name, work, rest, rounds, exercises:[…] }        – z. B. Tabata, Übungen im Wechsel
 //  circuit  { rounds, rest, items:[{ex, reps}|{ex, seconds}] } – Zirkel, Pause nach jeder Runde
 //  timed    { ex, seconds, sides, rounds, rest, light, note }  – Zeitübung (Mobilität, Tragen, Halten)
+//  pair     { name, rounds, intervall, items:[{ex, reps:[min,max]}, …] }
+//                                                              – Supersatz: zwei Übungen im Wechsel, jede mit
+//                                                                eigenem Wiederholungsbereich (Doppel-Progression);
+//                                                                intervall: true = Intervall-Paar mit kurzen Übergängen
 //  rest     { seconds }
-//  warmup / cooldown                                           – Standard-Aufwärmen bzw. Cool-down
-// Die Pausen zwischen Sätzen (einseitig 30 s, beidseitig 60 s) und beim Übungswechsel (90 s)
-// setzt js/workout.js zentral (REST).
+//  warmup / cooldown { list }                                  – Standard-Aufwärmen bzw. Cool-down (list: eigene Liste)
+// Die Pausen zwischen Sätzen (einseitig 30 s, beidseitig 60 s), beim Übungswechsel (90 s) und
+// in Supersätzen setzt js/workout.js zentral (REST).
 // Eine Einheit kann die Wechselpause mit changeRest überschreiben.
+// Weitere Block-Felder: bw (ohne Kettlebell, auch bei Kettlebell-Übungen), level (feste Stufe
+// einer Stufen-Übung, z. B. im Aufwärmen; sonst gilt die aktuelle Stufe des Nutzers).
 
 export const WARMUP = [
   { type: 'timed', ex: 'cat-cow', seconds: 30 },
@@ -25,6 +31,24 @@ export const COOLDOWN = [
   { type: 'timed', ex: 'hip-flexor-stretch', seconds: 30, sides: true },
   { type: 'timed', ex: 'cat-cow', seconds: 40 },
 ];
+
+// Körpergewicht-Plan: Aufwärmen und Cool-down ohne Kettlebell
+export const WARMUP_BW = [
+  { type: 'timed', ex: 'cat-cow', seconds: 30 },
+  { type: 'timed', ex: 'arm-circles', seconds: 30, note: 'Nach der Hälfte die Richtung wechseln.' },
+  { type: 'timed', ex: 'worlds-greatest-stretch', seconds: 30, sides: true },
+  { type: 'timed', ex: 'squat', level: 0, seconds: 30, note: 'Locker und ohne Rucksack, mit jeder Wiederholung etwas tiefer.' },
+  { type: 'timed', ex: 'bridge', level: 0, seconds: 30, note: 'Ohne Rucksack, oben kurz halten.' },
+];
+
+export const COOLDOWN_BW = [
+  { type: 'timed', ex: 'chest-stretch', seconds: 30, sides: true },
+  { type: 'timed', ex: 'hip-flexor-stretch', seconds: 30, sides: true },
+  { type: 'timed', ex: 'cat-cow', seconds: 40 },
+];
+
+const WARM_BW = { type: 'warmup', list: WARMUP_BW };
+const COOL_BW = { type: 'cooldown', list: COOLDOWN_BW };
 
 export const PROGRAMS = [
   {
@@ -162,6 +186,65 @@ export const PROGRAMS = [
             ],
           },
           { type: 'cooldown' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'koerpergewicht',
+    name: 'Körpergewicht',
+    short: 'Körpergewicht',
+    goal: 'Ohne Kettlebell',
+    level: 'Allgemeine Fitness',
+    weeks: 6,
+    perWeek: 4,
+    bw: true,
+    description:
+      'Ganzkörpertraining mit dem eigenen Körpergewicht – nur Boden, Wand und ein beladbarer Rucksack. Du steigerst dich vor allem über schwerere Stufen einer Übung, nicht nur über mehr Wiederholungen: Hast du das obere Ziel geschafft, schlägt der Trainer die nächste Stufe vor. Kurze, dichte Einheiten mit Supersätzen, Intervall-Paaren, Leitern und Tabata. Auf jeden Druck kommt ein Zug: Rudern mit dem Rucksack, Y-T-W und Rückenstrecker. Rucksack: leicht etwa 5 kg, mittel etwa 10 kg, schwer 15 kg oder mehr (1 Liter Wasser = 1 kg). Flaschen oder Bücher fest verpacken, Schweres nah an den Rücken, alle Gurte straff. 4 Einheiten pro Woche, zum Beispiel Montag, Dienstag, Donnerstag und Freitag.',
+    workouts: [
+      {
+        id: 'a',
+        name: 'A – Supersätze: Drücken, Ziehen, Beine',
+        blocks: [
+          WARM_BW,
+          { type: 'pair', name: 'Supersatz 1', rounds: 3, bw: true, items: [{ ex: 'pushup', reps: [5, 12] }, { ex: 'backpack-row', reps: [8, 15] }] },
+          { type: 'pair', name: 'Supersatz 2', rounds: 3, bw: true, items: [{ ex: 'squat', reps: [10, 20] }, { ex: 'back-extension', reps: [8, 15] }] },
+          { type: 'timed', ex: 'dead-bug', seconds: 30, rounds: 2, bw: true, note: 'Ohne Kettlebell: Arme gestreckt zur Decke. Arm und Bein gegengleich langsam absenken.' },
+          COOL_BW,
+        ],
+      },
+      {
+        id: 'b',
+        name: 'B – Intervall-Paare',
+        changeRest: 60, // dichte Einheit: kürzere Pause zwischen den Intervallen
+        blocks: [
+          WARM_BW,
+          { type: 'pair', name: 'Intervall 1', rounds: 4, intervall: true, bw: true, note: 'Im Wechsel, nur kurze Übergänge. Geht es nicht mehr sauber, lieber eine Wiederholung weniger.', items: [{ ex: 'split-squat', reps: [6, 10] }, { ex: 'pike-pushup', reps: [4, 8] }] },
+          { type: 'pair', name: 'Intervall 2', rounds: 4, intervall: true, bw: true, items: [{ ex: 'bridge', reps: [10, 15] }, { ex: 'ytw', reps: [4, 8] }] },
+          { type: 'timed', ex: 'dead-bug', seconds: 30, rounds: 2, rest: 20, bw: true, note: 'Ohne Kettlebell: Arme gestreckt zur Decke. Arm und Bein gegengleich langsam absenken.' },
+          COOL_BW,
+        ],
+      },
+      {
+        id: 'c',
+        name: 'C – Leitern & Tabata',
+        blocks: [
+          WARM_BW,
+          { type: 'ladder', ex: 'pushup', rungs: [1, 2, 3], ladders: [3, 4], restRung: 15, bw: true, note: 'Leiter: 1, 2, 3 Wiederholungen, dann von vorne.' },
+          { type: 'ladder', ex: 'backpack-row', rungs: [2, 4, 6], ladders: [3, 4], restRung: 15, bw: true, note: 'Leiter: 2, 4, 6 Wiederholungen, dann von vorne.' },
+          { type: 'interval', name: 'Tabata', work: 20, rest: 10, rounds: 8, exercises: ['squat', 'mountain-climber'], bw: true },
+          COOL_BW,
+        ],
+      },
+      {
+        id: 'd',
+        name: 'D – Einbeinig, Schultern & Tabata',
+        blocks: [
+          WARM_BW,
+          { type: 'pair', name: 'Supersatz 1', rounds: 3, bw: true, items: [{ ex: 'split-squat', reps: [6, 10] }, { ex: 'backpack-row', reps: [8, 15] }] },
+          { type: 'pair', name: 'Supersatz 2', rounds: 2, bw: true, items: [{ ex: 'pike-pushup', reps: [4, 8] }, { ex: 'back-extension', reps: [8, 15] }] },
+          { type: 'interval', name: 'Tabata', work: 20, rest: 10, rounds: 8, exercises: ['squat-thrust', 'mountain-climber'], bw: true },
+          COOL_BW,
         ],
       },
     ],

@@ -1,6 +1,6 @@
 // Der Trainer: führt Schritt für Schritt durch das Workout.
 import { EX } from '../data/exercises.js';
-import { buildSteps, suggestions, PROGRESSIVE } from './workout.js';
+import { buildSteps, suggestions, PROGRESSIVE, exAt } from './workout.js';
 import { visualHtml, startVisuals } from './figure.js';
 import * as coach from './coach.js';
 import { ICON } from './icons.js';
@@ -24,6 +24,7 @@ export function startWorkout({ program, workout, onExit }) {
     endAt: 0, pausedLeft: 0, paused: false,
     done: {}, // stepIndex → geschaffte Wdh.
     weights: {}, // exId → gewählte Kettlebell (überschreibt)
+    levels: {}, // exId → im Training gewählte Stufe (überschreibt)
     warmWeight: null, // im Aufwärmsatz gewählte Kettlebell (gilt nur dort)
     tick: null,
     spokenTips: new Set(),
@@ -46,6 +47,15 @@ function stepWeight(s) {
   if (s.warmupSet) return W.warmWeight ?? s.weight;
   return W.weights[s.ex] ?? s.weight;
 }
+
+/** Stufe eines Schritts (Stufen-Übungen); im Training gewählte Stufe gilt nicht für feste Stufen. */
+function stepLevel(s) {
+  if (s.level === null || s.level === undefined) return null;
+  return s.fixedLevel ? s.level : (W.levels[s.ex] ?? s.level);
+}
+
+/** Übung eines Schritts in seiner Stufe (Name, Bilder, Aussprache). */
+const X = (s) => exAt(s.ex, stepLevel(s));
 
 function exitWorkout() {
   clearInterval(W?.tick);
@@ -70,8 +80,9 @@ function nextWorkStep(from) {
 // aber nie zweimal dieselbe hintereinander (coach.vary).
 
 const { num, cap, vary, duration } = coach;
-const nm = (exId) => coach.spokenName(EX[exId]);
-const plural = (exId) => EX[exId].spokenPlural || nm(exId);
+// nm/plural bekommen den Schritt: Stufen-Übungen heißen je nach Stufe anders.
+const nm = (s) => coach.spokenName(X(s));
+const plural = (s) => X(s).spokenPlural || nm(s);
 const ORD = ['', 'erster', 'zweiter', 'dritter', 'vierter', 'fünfter', 'sechster', 'siebter', 'achter', 'neunter', 'zehnter'];
 const PRAISE = ['Stark.', 'Sauber gemacht.', 'Sehr gut.', 'Richtig gut.', 'Schön sauber.', 'Gut gemacht.'];
 
@@ -95,6 +106,8 @@ function tipTxt(s) {
   if (!get().settings.cueTips || W.spokenTips.has(s.ex)) return '';
   W.spokenTips.add(s.ex);
   const t = s.note && !s.ladder ? s.note : pick(EX[s.ex].cues);
+  // Stufen-Übung: einmal kurz sagen, wie die Stufe aufgebaut ist
+  if (X(s).hint && !s.note) return X(s).hint;
   return vary('tip', ['Denk dran: ', 'Achte drauf: ', '', 'Kleiner Tipp: ']) + t;
 }
 
@@ -133,8 +146,14 @@ function restTxt(s) {
   // Intervalle: ganz kurz, nicht vollquatschen
   if (s.seconds <= 15) {
     return next.ex !== prev.ex
-      ? vary('restTinyNext', [`Pause. Gleich ${plural(next.ex)}${next.side ? ` ${next.side}` : ''}.`, `Und Pause. Dann ${plural(next.ex)}${next.side ? ` ${next.side}` : ''}.`])
+      ? vary('restTinyNext', [`Pause. Gleich ${plural(next)}${next.side ? ` ${next.side}` : ''}.`, `Und Pause. Dann ${plural(next)}${next.side ? ` ${next.side}` : ''}.`])
       : vary('restTiny', ['Pause.', 'Und Pause.', 'Kurz durchatmen.']);
+  }
+  if (prev.pair && sameBlock) {
+    if (next.setNo === prev.setNo) return vary('pairSwitch', [`Wechsel. ${cap(dur)}, dann ${nm(next)}.`, `Und rüber zu ${nm(next)}. ${cap(dur)}.`, `Kurz umbauen, ${dur}. Dann ${nm(next)}.`]);
+    const half = halftimeTxt(s);
+    const done = half || vary('roundDone', [`Runde ${num(prev.setNo, { fem: true })} geschafft.`, 'Runde geschafft, stark.', `Das war Runde ${num(prev.setNo, { fem: true })}.`]);
+    return `${done} ${cap(dur)} Pause.${next.setNo === next.setTotal ? ' Dann die letzte Runde.' : ''}`;
   }
   if (sameEx && prev.side === 'links' && next.side === 'rechts') {
     return vary('restSide', [`Kurz absetzen. ${cap(dur)}, dann die andere Seite.`, `Kurze Pause, ${dur}. Danach rechts.`, `Absetzen, Hand ausschütteln. ${cap(dur)}, dann rechts.`]);
@@ -159,21 +178,46 @@ function restTxt(s) {
   const parts = [];
   const half = halftimeTxt(s);
   if (half) parts.push(half);
-  else if (prev.section === 'Training' && EX[prev.ex].load !== 'none' && Math.random() < 0.65) parts.push(vary('praise', PRAISE));
+  else if (prev.section === 'Training' && (EX[prev.ex].load !== 'none' || EX[prev.ex].levels) && Math.random() < 0.65) parts.push(vary('praise', PRAISE));
   parts.push(vary('restEx', [`Kurz durchschnaufen, ${dur}.`, `${cap(dur)} Pause.`, `Pause, ${dur}.`, `Erst mal ${dur} Pause.`]));
   if (next.section === 'Cool-down') parts.push(vary('nextCool', ['Danach noch kurz dehnen.', 'Dann geht\'s ans Dehnen.']));
   else if (next.interval) {
     const blk = W.steps.filter((x) => x.bi === next.bi);
-    const exs = [...new Set(blk.map((x) => plural(x.ex)))];
+    const exs = [...new Set(blk.map((x) => plural(x)))];
     parts.push(`Als Nächstes: ${next.interval.replace(/\s*\d+$/, '')}, ${exs.join(' und ')} im Wechsel.`);
   } else if (next.flow) parts.push('Als Nächstes: der Zirkel.');
-  else parts.push(vary('next', [`Als Nächstes: ${nm(next.ex)}.`, `Danach: ${nm(next.ex)}.`, `Gleich: ${nm(next.ex)}.`]));
+  else if (next.pair) {
+    const pair = W.steps.filter((x) => x.bi === next.bi && x.setNo === 1).map((x) => nm(x));
+    parts.push(`Als Nächstes: ${next.pair.replace(/\s*\d+$/, '')}, ${pair.join(' und ')} im Wechsel.`);
+  } else parts.push(vary('next', [`Als Nächstes: ${nm(next)}.`, `Danach: ${nm(next)}.`, `Gleich: ${nm(next)}.`]));
   return parts.join(' ');
 }
 
+/** Supersatz bzw. Intervall-Paar: zwei Übungen im Wechsel. */
+function pairTxt(s, prev) {
+  const ex = X(s);
+  const reps = coach.repsPhrase(ex, s.reps, s.perSide);
+  const name = nm(s);
+  if (s.setNo === 1 && s.pairIdx === 0) {
+    const kind = s.pair.replace(/\s*\d+$/, '');
+    const names = W.steps.filter((x) => x.bi === s.bi && x.setNo === 1).map((x) => nm(x));
+    const first = !prev || prev.section !== 'Training';
+    return [first ? `Wir starten mit dem ${kind}.` : `${kind}.`, `${names.join(' und ')} im Wechsel, ${num(s.setTotal, { fem: true })} Runden.`,
+      `Zuerst ${name}: ${reps}.`, tipTxt(s)].join(' ');
+  }
+  if (s.setNo === 1) return [`Jetzt ${name}: ${reps}.`, tipTxt(s)].join(' ');
+  if (s.pairIdx === 0) {
+    const r = s.setNo === s.setTotal
+      ? vary('pairLast', ['Letzte Runde!', 'Und die letzte Runde.', 'Letzte Runde, du schaffst das.'])
+      : vary('pairRound', [`Runde ${num(s.setNo, { fem: true })}.`, `Auf in Runde ${num(s.setNo, { fem: true })}.`]);
+    return `${r} ${name}, ${reps}.`;
+  }
+  return vary('pairNext', [`${name}, ${reps}.`, `Jetzt ${name}. ${cap(reps)}.`, `Und ${name}, ${reps}.`]);
+}
+
 function setsTxt(s, prev) {
-  const ex = EX[s.ex];
-  const name = nm(s.ex);
+  const ex = X(s);
+  const name = nm(s);
   const reps = coach.repsPhrase(ex, s.reps, s.perSide);
   const short = `${num(s.reps, { fem: true })}${s.perSide ? ' pro Seite' : ''}`;
   if (s.setNo === 1) {
@@ -211,7 +255,7 @@ function setsTxt(s, prev) {
 
 /** Aufwärmsatz am Ende des Aufwärmens: locker, ohne Tipp (der kommt bei der Übung im Training). */
 function warmSetTxt(s) {
-  const pl = plural(s.ex);
+  const pl = plural(s);
   const intro = vary('warmSet', [
     `Zum Abschluss vom Aufwärmen ein lockerer Satz ${pl}.`,
     `Bevor's richtig losgeht: ein leichter Satz ${pl} zum Aufwärmen.`,
@@ -224,13 +268,12 @@ function warmSetTxt(s) {
 }
 
 function ladderTxt(s) {
-  const ex = EX[s.ex];
   const ps = s.perSide ? ' pro Seite' : '';
   const k = s.reps;
   const short = `${num(k, { fem: true })}${ps}`;
   if (s.ladder === 1 && s.rung === 0) {
     const w = weightTxt(s, true);
-    return [`${nm(s.ex)} als Leiter.`, `${cap(s.rungs.map((r) => num(r)).join(', '))}${ps}, dann wieder von vorne.`,
+    return [`${nm(s)} als Leiter.`, `${cap(s.rungs.map((r) => num(r)).join(', '))}${ps}, dann wieder von vorne.`,
       `${cap(num(s.ladders, { fem: true }))} Leitern${w ? `, ${w}` : ''}.`, k === 1 ? 'Los geht\'s mit einer Wiederholung.' : `Los geht's mit ${num(k)}.`, tipTxt(s)].join(' ');
   }
   if (s.rung === 0) {
@@ -243,7 +286,7 @@ function ladderTxt(s) {
 }
 
 function emomTxt(s) {
-  const ex = EX[s.ex];
+  const ex = X(s);
   const reps = coach.repsPhrase(ex, s.reps);
   const m = num(s.setNo, { fem: true });
   if (s.setNo === 1) {
@@ -256,7 +299,7 @@ function emomTxt(s) {
 }
 
 function intervalTxt(s) {
-  const pl = plural(s.ex);
+  const pl = plural(s);
   const side = s.side ? ` ${s.side}` : '';
   if (s.setNo === 1) {
     const w = weightTxt(s, true);
@@ -269,10 +312,10 @@ function intervalTxt(s) {
 }
 
 function circuitTxt(s, prev) {
-  const ex = EX[s.ex];
+  const ex = X(s);
   const item = s.mode === 'time'
-    ? `${nm(s.ex)}, ${duration(s.seconds)}`
-    : ex.spokenPlural ? coach.repsPhrase(ex, s.reps, s.perSide) : `${nm(s.ex)}, ${coach.repsPhrase(ex, s.reps, s.perSide)}`;
+    ? `${nm(s)}, ${duration(s.seconds)}`
+    : ex.spokenPlural ? coach.repsPhrase(ex, s.reps, s.perSide) : `${nm(s)}, ${coach.repsPhrase(ex, s.reps, s.perSide)}`;
   const w = s.setNo === 1 ? weightTxt(s) : '';
   const itemW = `${item}${w ? `, ${w}` : ''}.`;
   const roundStart = !prev || prev.bi !== s.bi || prev.setNo !== s.setNo;
@@ -285,7 +328,7 @@ function circuitTxt(s, prev) {
 }
 
 function timedTxt(s, prev) {
-  const name = nm(s.ex);
+  const name = nm(s);
   const sameBlock = prev && prev.bi === s.bi && prev.ex === s.ex;
   if (sameBlock && prev.side === 'links' && s.side === 'rechts' && prev.setNo === s.setNo) {
     return vary('sideSwitch', ['Und jetzt die andere Seite.', 'Seitenwechsel.', 'Andere Seite.', 'Jetzt rechts.']);
@@ -318,7 +361,7 @@ function prepTxt() {
     const side = next.side === 'rechts' ? 'rechte' : 'linke';
     return vary('prepSide', [`Seitenwechsel. Geh in Position für die ${side} Seite.`, `Jetzt die ${side} Seite. Richte dich kurz ein.`, 'Und die andere Seite. Geh in Position.']);
   }
-  const name = nm(next.ex);
+  const name = nm(next);
   if (next.interval || next.emom || next.flow) return vary('prepBlock', [`Gleich: ${name}. Geh in Position.`, `Als Nächstes ${name}. Mach dich bereit.`]);
   const parts = [!prev
     ? `Wir starten mit ${name}. Geh in Position.`
@@ -354,6 +397,7 @@ function announce(s) {
   else if (s.emom) txt = emomTxt(s);
   else if (s.interval) txt = intervalTxt(s);
   else if (s.flow) txt = circuitTxt(s, prev);
+  else if (s.pair) txt = pairTxt(s, prev);
   else if (s.ladder) txt = ladderTxt(s);
   else if (s.mode === 'time') txt = timedTxt(s, prev);
   else txt = setsTxt(s, prev);
@@ -459,7 +503,7 @@ function render() {
   let body = '';
   if (s.prep) {
     const nx = nextWorkStep(W.i + 1);
-    const ex = EX[nx.ex];
+    const ex = X(nx);
     body = `
       <div class="pl-work pl-prep">
         <p class="pl-kicker">Gleich · Geh in Position</p>
@@ -485,14 +529,15 @@ function render() {
           <button class="btn" data-act="next">Überspringen ›</button>
         </div>
         ${nx ? `<div class="pl-next"><small>Als Nächstes</small>
-          <div class="pl-next-row">${visualHtml(EX[nx.ex], { size: 'xs' })}
-          <div><b>${EX[nx.ex].name}</b><br>${workLine(nx)}</div></div></div>` : ''}
-        ${nx ? techBox(EX[nx.ex]) : ''}
+          <div class="pl-next-row">${visualHtml(X(nx), { size: 'xs' })}
+          <div><b>${X(nx).name}</b><br>${workLine(nx)}</div></div></div>` : ''}
+        ${nx ? techBox(X(nx)) : ''}
       </div>`;
   } else {
-    const ex = EX[s.ex];
+    const ex = X(s);
     const w = stepWeight(s);
     const timed = s.mode === 'time';
+    const lvl = ex.levels ? `<button class="chip weight" data-act="level">Stufe ${ex.level + 1}/${ex.levels.length} ▾</button>` : '';
     const doneVal = W.done[W.i] ?? s.reps;
     body = `
       <div class="pl-work">
@@ -501,7 +546,8 @@ function render() {
         <h2 class="pl-ex">${ex.name}</h2>
         <div class="pl-target">
           ${s.mode === 'reps' || s.emom ? `<span class="big">${s.reps}</span><span>Wdh.${s.perSide ? ' pro Seite' : ''}</span>` : ''}
-          ${ex.load !== 'none' ? `<button class="chip weight" data-act="weight">${kg(w)} ▾</button>` : ''}
+          ${ex.load !== 'none' && !s.bw ? `<button class="chip weight" data-act="weight">${kg(w)} ▾</button>` : ''}
+          ${s.fixedLevel ? '' : lvl}
         </div>
         ${s.note ? `<p class="pl-note">${s.note}</p>` : ''}
         ${timed ? `
@@ -540,6 +586,7 @@ function techBox(ex) {
   return `
     <section class="pl-tech">
       <h3>Technik: ${ex.name}</h3>
+      ${ex.hint ? `<p>Stufe ${ex.level + 1} von ${ex.levels.length}: ${ex.hint}</p>` : ''}
       <ol>${list(ex.steps)}</ol>
       <h4>Darauf achten</h4>
       <ul>${list(ex.cues)}</ul>
@@ -599,6 +646,9 @@ function onClick(e) {
     case 'weight':
       chooseWeight(s);
       break;
+    case 'level':
+      chooseLevel(s);
+      break;
   }
 }
 
@@ -623,6 +673,31 @@ function chooseWeight(s) {
   };
 }
 
+/** Stufe im Training wechseln: gilt für alle weiteren Sätze dieser Übung und wird gespeichert. */
+function chooseLevel(s) {
+  const ex = EX[s.ex];
+  const cur = stepLevel(s);
+  const dlg = document.createElement('div');
+  dlg.className = 'sheet';
+  dlg.innerHTML = `<div class="sheet-card"><h3>Stufe für ${ex.name}</h3>
+    <ol class="levels">${ex.levels.map((l, i) => `<li><button class="${i === cur ? 'on' : ''}" data-lv="${i}"><b>${i + 1} · ${l.name}</b></button></li>`).join('')}</ol>
+    <button class="btn ghost" data-lv="">Abbrechen</button></div>`;
+  document.body.appendChild(dlg);
+  dlg.onclick = (e) => {
+    const t = e.target.closest('[data-lv]');
+    if (!t && e.target !== dlg) return;
+    if (t && t.dataset.lv !== '') {
+      const lv = Number(t.dataset.lv);
+      W.levels[s.ex] = lv;
+      // einseitig oder beidseitig kann sich mit der Stufe ändern (z. B. einarmiges Rudern)
+      const uni = exAt(s.ex, lv).unilateral;
+      W.steps.forEach((x) => { if (x.ex === s.ex && !x.fixedLevel && x.level !== null && x.level !== undefined && x.mode === 'reps') x.perSide = uni; });
+      render();
+    }
+    dlg.remove();
+  };
+}
+
 // ---------------- Abschluss ----------------
 
 function collectResults() {
@@ -631,7 +706,7 @@ function collectResults() {
     // Aufwärmsatz zählt nicht für Verlauf, Volumen und Steigerung
     if (s.kind !== 'work' || s.warmupSet || W.done[idx] === undefined) return;
     const key = `${s.bi}|${s.ex}`;
-    if (!byBlock.has(key)) byBlock.set(key, { block: W.blocks[s.bi], ex: s.ex, weight: stepWeight(s), done: [], target: s.target ?? s.reps, perSide: s.perSide, mode: s.mode, seconds: 0 });
+    if (!byBlock.has(key)) byBlock.set(key, { block: s.blk ?? W.blocks[s.bi], ex: s.ex, weight: stepWeight(s), level: stepLevel(s), done: [], target: s.target ?? s.reps, perSide: s.perSide, mode: s.mode, seconds: 0 });
     const r = byBlock.get(key);
     if (s.mode === 'reps' || s.emom) r.done.push(W.done[idx]);
     if (s.mode === 'time') r.seconds += s.seconds;
@@ -666,7 +741,7 @@ function finish(early = false) {
       <p class="muted small">Daraus berechnet der Trainer dein nächstes Ziel. Im letzten Satz wären noch sauber gegangen: <b>leicht</b> 4 oder mehr Wdh. · <b>gut</b> 2–3 Wdh. · <b>schwer</b> höchstens 1, die Technik hat gelitten oder es hat wehgetan.</p>
       <div class="rate-list">${uniq.map((r) => `
         <div class="rate" data-ex="${r.ex}">
-          <div><b>${EX[r.ex].name}</b><br><small>${r.block.type === 'ladder' ? `${Math.floor(r.done.length / r.block.rungs.length)} Leitern` : `${r.done.join(' · ')} Wdh.`} · ${kg(r.weight)}</small></div>
+          <div><b>${EX[r.ex].name}</b><br><small>${r.block.type === 'ladder' ? `${Math.floor(r.done.length / r.block.rungs.length)} Leitern` : `${r.done.join(' · ')} Wdh.`} · ${r.level !== null ? `Stufe ${r.level + 1}` : kg(r.weight)}</small></div>
           <div class="seg">
             <button data-r="leicht">leicht</button><button data-r="gut" class="on">gut</button><button data-r="schwer">schwer</button>
           </div>
@@ -709,7 +784,7 @@ function saveSession(results, ratings, sg, duration, early) {
   update((st) => {
     const entries = results.map((r) => ({
       ex: r.ex, weight: r.weight, sets: r.done, perSide: r.perSide, seconds: r.seconds || undefined,
-      rating: ratings[r.ex], type: r.block.type,
+      rating: ratings[r.ex], type: r.block.type, level: r.level ?? undefined,
     }));
     const volume = entries.reduce((t, en) => t + (en.weight || 0) * (en.sets || []).reduce((a, b) => a + b, 0) * (en.perSide ? 2 : 1), 0);
     st.history.unshift({
@@ -721,13 +796,15 @@ function saveSession(results, ratings, sg, duration, early) {
       duration, volume: Math.round(volume), early,
       entries,
     });
-    // Gewichte, die im Training gewechselt wurden, übernehmen
+    // Gewichte und Stufen, die im Training gewechselt wurden, übernehmen
     Object.entries(W.weights).forEach(([exId, w]) => (exState(exId).weight = w));
+    Object.entries(W.levels).forEach(([exId, lv]) => (exState(exId).level = lv));
     // Steigerungen übernehmen
     sg.forEach((x) => {
       const s = exState(x.ex);
-      s.weight = x.next.weight;
+      if (!x.bw) s.weight = x.next.weight; // Block ohne Kettlebell: Kettlebell-Gewicht nicht anfassen
       s[x.field] = x.next.value;
+      if (x.next.level !== undefined) s.level = x.next.level;
       s.fails = x.fails;
     });
     if (!early || results.length) programProgress(W.program.id).done += 1;
