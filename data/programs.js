@@ -44,8 +44,8 @@ export const PROGRAMS = [
         blocks: [
           { type: 'warmup' },
           { type: 'sets', ex: 'deadlift', sets: 3, reps: [8, 12] },
-          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12] },
           { type: 'sets', ex: 'swing', sets: 4, reps: [10, 15], note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
+          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12] },
           { type: 'sets', ex: 'glute-bridge', sets: 2, reps: [8, 12], note: 'Oben kurz halten und den Po fest anspannen.' },
           { type: 'cooldown' },
         ],
@@ -104,10 +104,10 @@ export const PROGRAMS = [
         name: 'C – Beine & Swing-EMOM',
         blocks: [
           { type: 'warmup' },
+          { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
           { type: 'sets', ex: 'deadlift', sets: 2, reps: [6, 10] },
           { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8] },
           { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10] },
-          { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
           { type: 'cooldown' },
         ],
       },
