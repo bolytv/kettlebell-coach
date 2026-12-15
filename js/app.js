@@ -46,7 +46,8 @@ function route() {
   window.scrollTo(0, 0);
 }
 
-window.addEventListener('hashchange', route);
+let inAppNav = 0; // Seitenwechsel innerhalb der App (für den Zurück-Link)
+window.addEventListener('hashchange', () => { inAppNav++; route(); });
 
 // ---------------- Hilfen ----------------
 
@@ -240,7 +241,7 @@ function renderExercise(id) {
     ${hist.length ? `<section class="card"><h3>Dein Verlauf</h3><ul class="plain">${hist.map((h) => `<li><span>${dateStr(h.date)}</span><span>${h.sets.join(' · ')} Wdh. · ${kg(h.weight)}</span></li>`).join('')}</ul></section>` : ''}
   `;
   view().querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { update(() => (exState(id).weight = Number(b.dataset.w))); route(); }));
-  $('.back').onclick = (ev) => { if (history.length > 1) { ev.preventDefault(); history.back(); } };
+  $('.back').onclick = (ev) => { if (inAppNav > 0) { ev.preventDefault(); history.back(); } };
   $('#speak').onclick = () => { coach.unlock(); coach.say(`${coach.spokenName(e)}. ${e.cues.join(' ')}`, { interrupt: true }); };
 }
 
