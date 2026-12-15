@@ -19,7 +19,8 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 
 ## In Arbeit
 
-_(nichts)_
+- [ ] T10 · Codex · Körperseiten bei Hüftbeuger-Dehnung und halbkniendem Kettlebell-Press verdeutlichen, alle Bilder prüfen
+  - Pull Request: https://github.com/bolytv/kettlebell-coach/pull/4
 
 ## Erledigt
 
