@@ -104,7 +104,7 @@ export const PROGRAMS = [
         name: 'C – Beine & Swing-EMOM',
         blocks: [
           { type: 'warmup' },
-          { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
+          { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 15] },
           { type: 'sets', ex: 'deadlift', sets: 2, reps: [6, 10] },
           { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8] },
           { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10] },
@@ -129,7 +129,7 @@ export const PROGRAMS = [
         name: 'A – Swing-EMOM',
         blocks: [
           { type: 'warmup' },
-          { type: 'emom', ex: 'swing', minutes: 12, reps: [10, 20] },
+          { type: 'emom', ex: 'swing', minutes: 12, reps: [10, 15], note: 'Jeder Swing kraftvoll. Wenn die Technik nachlässt: abstellen und erst in der nächsten Minute weiter.' },
           { type: 'timed', ex: 'suitcase-carry', seconds: 40, sides: true, rounds: 2, rest: 20 },
           { type: 'cooldown' },
         ],
