@@ -315,7 +315,7 @@ function renderSetup() {
     <section class="card"><h3>3. Was sind deine Ziele?</h3><div class="chips" id="goals">${GOALS.map(([id, n]) => `<button class="chip ${get().profile.goals.includes(id) ? 'on' : ''}" data-g="${id}">${n}</button>`).join('')}</div></section>
     <section class="card note"><b>Empfehlung:</b> Starte mit <b>„Grundlagen: Technik & Basis“</b> (4 Wochen). Danach Kraft oder Kondition – Mobilität passt jederzeit dazu.</section>
     <button class="btn primary xl" id="done">Los geht's</button>
-    <p class="disclaimer">Training auf eigene Verantwortung. Bei Beschwerden ärztlich abklären lassen. Wenn möglich, die Grundübungen einmal von einer Trainerin oder einem Trainer prüfen lassen.</p>`;
+    <p class="disclaimer">Training auf eigene Verantwortung. Bei Bluthochdruck, Herz-Kreislauf-Erkrankungen, Schwangerschaft, akuten Rücken- oder Schulterbeschwerden vorher ärztlich abklären lassen. Wenn möglich, die Grundübungen einmal von einer Trainerin oder einem Trainer prüfen lassen.</p>`;
   bellEditor($('#bells'));
   dayEditor($('#days'));
   $('#goals').onclick = (e) => {
@@ -356,7 +356,7 @@ function renderSettings() {
       <label class="btn ghost">Importieren<input type="file" id="import" accept="application/json" hidden></label></div>
       <button class="link danger" id="reset">Alle Daten löschen</button>
     </section>
-    <p class="disclaimer">Bei Schmerzen abbrechen. Die App ersetzt keine Einweisung durch Trainer:innen oder ärztlichen Rat.<br>Kettlebell Coach · Version 1.0</p>`;
+    <p class="disclaimer">Stechender oder ausstrahlender Schmerz, Taubheit, Schwindel oder Brustenge: sofort aufhören. Muskelbrennen und Anstrengung sind normal. Die App ersetzt keine Einweisung durch Trainer:innen oder ärztlichen Rat.<br>Kettlebell Coach · Version 1.0</p>`;
   bellEditor($('#bells'));
   dayEditor($('#days'));
   view().querySelectorAll('[data-toggle]').forEach((el) => (el.onchange = () => update((s) => (s.settings[el.dataset.toggle] = el.checked))));

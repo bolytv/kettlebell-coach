@@ -84,4 +84,4 @@ Nach Änderungen an App-Dateien in `sw.js` die Konstante `VERSION` erhöhen (z. 
 
 ## Hinweis
 
-Training auf eigene Verantwortung. Bei Schmerzen abbrechen; die App ersetzt keine Einweisung durch Trainer:innen oder ärztlichen Rat.
+Training auf eigene Verantwortung. Bei stechendem oder ausstrahlendem Schmerz, Taubheit, Schwindel oder Brustenge sofort aufhören. Bei Bluthochdruck, Herz-Kreislauf-Erkrankungen, Schwangerschaft sowie akuten Rücken- oder Schulterbeschwerden vorher ärztlich abklären lassen. Die App ersetzt keine Einweisung durch Trainer:innen oder ärztlichen Rat.
