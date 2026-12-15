@@ -237,7 +237,7 @@ export function suggestions(results) {
         const heavier = nextBell(cur.weight, 1);
         if (heavier && ex.load !== 'none') {
           next = { weight: heavier, value: lo };
-          text = `Ziel erreicht! Weiter mit ${heavier} kg und ${lo} ${unit}.`;
+          text = `Ziel erreicht! Weiter mit ${heavier} kg und ${lo} ${unit}. Ist der Sprung zu groß, mach anfangs nur ${b.type === 'emom' ? 'die ersten Minuten' : b.type === 'ladder' ? 'die erste Leiter' : 'den ersten Satz'} mit ${heavier} kg und den Rest ${cur.weight ? `mit ${cur.weight} kg` : 'ohne Kettlebell'}.`;
         } else {
           text = ex.load === 'none'
             ? 'Ziel erreicht – bleib dran.'
