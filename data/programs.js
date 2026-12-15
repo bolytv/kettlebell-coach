@@ -142,7 +142,7 @@ export const PROGRAMS = [
           { type: 'interval', name: 'Tabata 1', work: 20, rest: 10, rounds: 8, exercises: ['swing', 'goblet-squat'] },
           { type: 'interval', name: 'Tabata 2', work: 20, rest: 10, rounds: 8, exercises: ['high-pull', 'reverse-lunge'], note: 'Einarmige Übungen: bei jeder Runde die Seite wechseln.' },
           { type: 'timed', ex: 'suitcase-carry', seconds: 30, sides: true, rounds: 2 },
-          { type: 'timed', ex: 'russian-twist', seconds: 30, rounds: 4, rest: 20, light: true, note: 'Füße bleiben am Boden, ruhig drehen.' },
+          { type: 'timed', ex: 'dead-bug', seconds: 30, rounds: 3, rest: 20, light: true, note: 'Beine im Wechsel, langsam. Der untere Rücken bleibt am Boden.' },
           { type: 'cooldown' },
         ],
       },
