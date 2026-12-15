@@ -2,7 +2,7 @@ import { EXERCISES, EX, CATEGORIES } from '../data/exercises.js';
 import { PROGRAMS, PROGRAM, WARMUP, COOLDOWN } from '../data/programs.js';
 import { visualHtml, filmstripHtml, startVisuals } from './figure.js';
 import { get, update, save, exState, bells, programProgress, replaceAll, resetAll } from './store.js';
-import { estimateMinutes, estimateParts, targetFor, weightFor } from './workout.js';
+import { estimateMinutes, estimateParts, targetFor, weightFor, warmupSet } from './workout.js';
 import { startWorkout } from './player.js';
 import * as coach from './coach.js';
 import { ICON } from './icons.js';
@@ -63,13 +63,19 @@ const EXTRA = {
   cooldown: { title: 'Cool-down', list: COOLDOWN },
 };
 
-function extraBlock(b) {
-  const { title, list } = EXTRA[b.type];
+function extraBlock(b, workout) {
+  const { title } = EXTRA[b.type];
+  // Am Ende des Aufwärmens: Aufwärmsatz der ersten Hauptübung
+  const ws = b.type === 'warmup' && warmupSet(workout);
+  const list = ws ? [...EXTRA[b.type].list, ws] : EXTRA[b.type].list;
   const min = Math.round(estimateParts({ blocks: list.map((x) => ({ ...x, section: title })) })[title] / 60);
   const items = list.map((x) => {
     const e = EX[x.ex];
+    const sub = x.type === 'warmset'
+      ? `Aufwärmsatz · ${x.reps} Wdh.${e.unilateral ? ' je Seite' : ''} · ${x.weight ? kg(x.weight) : 'ohne Kettlebell'}`
+      : `${x.seconds} s${x.sides ? ' je Seite' : ''}`;
     return `<li><a href="#/uebung/${x.ex}" class="thumb">${visualHtml(e, { size: 'xs', animate: false })}</a>
-      <div><b>${e.name}</b><br><small>${x.seconds} s${x.sides ? ' je Seite' : ''}</small></div></li>`;
+      <div><b>${e.name}</b><br><small>${sub}</small></div></li>`;
   }).join('');
   return `<li class="blk"><details><summary><span class="thumb icon">${ICON.flame}</span>
     <div><b>${title}</b><br><small>${list.length} Übungen · ca. ${min} min</small></div></summary>
@@ -93,7 +99,7 @@ function blockSummary(b) {
 
 function workoutList(workout, showHints = false) {
   return `<ul class="blocks">${workout.blocks.map((b) => {
-    if (EXTRA[b.type]) return extraBlock(b);
+    if (EXTRA[b.type]) return extraBlock(b, workout);
     const s = blockSummary(b);
     const pic = s.ex ? `<a href="#/uebung/${s.ex}" class="thumb">${visualHtml(EX[s.ex], { size: 'xs', animate: false })}</a>` : `<span class="thumb icon">${b.type === 'rest' ? ICON.pause : ICON.flame}</span>`;
     return `<li>${pic}<div><b>${s.title}</b><br><small>${s.sub}</small>${showHints && s.hint ? `<br><small class="muted">${s.hint}</small>` : ''}</div></li>`;

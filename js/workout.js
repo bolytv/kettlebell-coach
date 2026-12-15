@@ -21,11 +21,44 @@ export function weightFor(block, exId = block.ex) {
   return exState(exId).weight;
 }
 
+// Blöcke des Haupttrainings, die eine Kettlebell-Hauptübung enthalten können
+const MAIN = ['sets', 'ladder', 'emom', 'interval', 'circuit'];
+const blockExercises = (b) => (b.type === 'interval' ? b.exercises : b.type === 'circuit' ? b.items.map((i) => i.ex) : [b.ex]);
+// Wiederholungen im Aufwärmsatz (Get-up: 1 je Seite), sonst etwa 5
+const WARM_REPS = { getup: 1 };
+
+/**
+ * Aufwärmsatz (RAMP: „Potentiate“): ein leichter Satz der ersten Kettlebell-Hauptübung am Ende des Aufwärmens.
+ * Gewicht: die nächstleichtere Kettlebell; gibt es keine, dasselbe Gewicht mit weniger Wiederholungen.
+ * Übungen, die ohne Kettlebell starten (bodyweightStart), immer ohne Kettlebell.
+ * Gibt null zurück, wenn die Einheit kein Aufwärmen oder keine Kettlebell-Hauptübung hat (z. B. Mobilität).
+ */
+export function warmupSet(workout) {
+  if (!workout.blocks.some((b) => b.type === 'warmup')) return null;
+  for (const b of workout.blocks) {
+    if (!MAIN.includes(b.type)) continue;
+    const exId = blockExercises(b).find((id) => EX[id] && EX[id].load !== 'none');
+    if (!exId) continue;
+    const ex = EX[exId];
+    const work = weightFor(b, exId);
+    const lighter = ex.bodyweightStart ? 0 : nextBell(work, -1);
+    const reps = WARM_REPS[exId] ?? (lighter === null ? 3 : 5);
+    return { type: 'warmset', ex: exId, reps, weight: lighter ?? work, section: 'Aufwärmen',
+      note: 'Locker, Technik einschleifen – zählt nicht als Arbeitssatz.' };
+  }
+  return null;
+}
+
 function expandBlocks(blocks) {
   const out = [];
   const warm = get().settings.warmup;
   for (const b of blocks) {
-    if (b.type === 'warmup') { if (warm) out.push(...WARMUP.map((x) => ({ ...x, section: 'Aufwärmen' }))); }
+    if (b.type === 'warmup') {
+      if (!warm) continue;
+      out.push(...WARMUP.map((x) => ({ ...x, section: 'Aufwärmen' })));
+      const ws = warmupSet({ blocks });
+      if (ws) out.push(ws);
+    }
     else if (b.type === 'cooldown') out.push(...COOLDOWN.map((x) => ({ ...x, section: 'Cool-down' })));
     else out.push(b);
   }
@@ -96,6 +129,12 @@ export function buildSteps(workout) {
           steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps, target: reps, weight: weightFor(b), perSide: ex.unilateral,
             setNo: i + 1, setTotal: b.sets, bi, note: b.note, section });
         }
+        break;
+      }
+      case 'warmset': {
+        // zählt nicht für Verlauf, Volumen und Steigerung (siehe player.js)
+        steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps: b.reps, target: b.reps, weight: b.weight, perSide: ex.unilateral,
+          setNo: 1, setTotal: 1, bi, label: 'Aufwärmsatz', note: b.note, section, warmupSet: true });
         break;
       }
       case 'ladder': {

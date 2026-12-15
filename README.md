@@ -8,6 +8,7 @@ Ein persönlicher Kettlebell-Trainer als Web-App (PWA) – läuft im Browser, l�
 - **Heute:** Wochenübersicht und das nächste Workout des aktiven Plans.
 - **4 Trainingspläne:** Grundlagen (Technik & Basis), Kraft, Kondition (EMOM, Tabata, Zirkel), Mobilität & Rücken.
 - **Geführtes Training (Trainer-Modus):** Schritt für Schritt mit Bild, Ziel und Gewicht, Countdowns für Pausen und Zeitübungen, Sprachansagen auf Deutsch, Signaltöne, Vibration (Android) und Bildschirm-wach-Halten.
+- **Aufwärmen nach dem RAMP-Prinzip:** Nach den Mobilitätsübungen folgt ein lockerer Aufwärmsatz der ersten Hauptübung (etwa 5 Wdh., beim Get-up 1 je Seite) mit der nächstleichteren Kettlebell. Er zählt nicht für Verlauf und Steigerung und entfällt, wenn das Aufwärmen ausgeschaltet ist.
 - **Automatische Steigerung (Doppel-Progression):** Nach dem Training bewertest du jede Übung mit *leicht / gut / schwer*. Der Trainer erhöht erst die Wiederholungen bis zum oberen Zielbereich – hast du mehr geschafft als geplant, übernimmt er diese Zahl – und schlägt dann die nächstschwerere Kettlebell vor – oder nimmt bei wiederholten Problemen etwas zurück.
 - **Übungsbibliothek:** 29 Übungen mit Ablauf, Trainer-Hinweisen und typischen Fehlern. Solange keine echten Bilder hinterlegt sind, zeigen animierte Strichfiguren die Bewegung.
 - **Verlauf:** absolvierte Trainings mit Sätzen, Gewichten und bewegtem Volumen.

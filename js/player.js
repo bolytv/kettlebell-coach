@@ -24,6 +24,7 @@ export function startWorkout({ program, workout, onExit }) {
     endAt: 0, pausedLeft: 0, paused: false,
     done: {}, // stepIndex → geschaffte Wdh.
     weights: {}, // exId → gewählte Kettlebell (überschreibt)
+    warmWeight: null, // im Aufwärmsatz gewählte Kettlebell (gilt nur dort)
     tick: null,
     spokenTips: new Set(),
     lastSpoken10: false,
@@ -42,6 +43,7 @@ export function startWorkout({ program, workout, onExit }) {
 }
 
 function stepWeight(s) {
+  if (s.warmupSet) return W.warmWeight ?? s.weight;
   return W.weights[s.ex] ?? s.weight;
 }
 
@@ -207,6 +209,20 @@ function setsTxt(s, prev) {
     .replace('Satz Satz', 'Satz');
 }
 
+/** Aufwärmsatz am Ende des Aufwärmens: locker, ohne Tipp (der kommt bei der Übung im Training). */
+function warmSetTxt(s) {
+  const pl = plural(s.ex);
+  const intro = vary('warmSet', [
+    `Zum Abschluss vom Aufwärmen ein lockerer Satz ${pl}.`,
+    `Bevor's richtig losgeht: ein leichter Satz ${pl} zum Aufwärmen.`,
+    `Jetzt noch ein lockerer Satz ${pl}, damit die Technik sitzt.`,
+  ]);
+  const reps = `${s.reps === 1 ? 'eine Wiederholung' : `${num(s.reps, { fem: true })} Wiederholungen`}${s.perSide ? ' pro Seite' : ''}`;
+  const w = weightTxt(s, true);
+  const end = vary('warmSetEnd', ['ganz entspannt.', 'ganz locker.', 'locker und sauber.']);
+  return `${intro} ${cap(reps)}${w ? ` ${w}` : ''}, ${end}`;
+}
+
 function ladderTxt(s) {
   const ex = EX[s.ex];
   const ps = s.perSide ? ' pro Seite' : '';
@@ -334,6 +350,7 @@ function announce(s) {
   const afterPrep = W.steps[W.i - 1]?.prep;
   let txt;
   if (afterPrep && s.mode === 'time' && !s.emom && !s.interval && !s.flow) txt = vary('goPrep', ["Los geht's.", 'Und los.', 'Los!']);
+  else if (s.warmupSet) txt = warmSetTxt(s);
   else if (s.emom) txt = emomTxt(s);
   else if (s.interval) txt = intervalTxt(s);
   else if (s.flow) txt = circuitTxt(s, prev);
@@ -598,7 +615,8 @@ function chooseWeight(s) {
     const t = e.target.closest('[data-w]');
     if (!t && e.target !== dlg) return;
     if (t && t.dataset.w) {
-      W.weights[s.ex] = Number(t.dataset.w);
+      if (s.warmupSet) W.warmWeight = Number(t.dataset.w);
+      else W.weights[s.ex] = Number(t.dataset.w);
       render();
     }
     dlg.remove();
@@ -610,7 +628,8 @@ function chooseWeight(s) {
 function collectResults() {
   const byBlock = new Map();
   W.steps.forEach((s, idx) => {
-    if (s.kind !== 'work' || W.done[idx] === undefined) return;
+    // Aufwärmsatz zählt nicht für Verlauf, Volumen und Steigerung
+    if (s.kind !== 'work' || s.warmupSet || W.done[idx] === undefined) return;
     const key = `${s.bi}|${s.ex}`;
     if (!byBlock.has(key)) byBlock.set(key, { block: W.blocks[s.bi], ex: s.ex, weight: stepWeight(s), done: [], target: s.target ?? s.reps, perSide: s.perSide, mode: s.mode, seconds: 0 });
     const r = byBlock.get(key);
