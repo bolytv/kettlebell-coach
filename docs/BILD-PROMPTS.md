@@ -654,13 +654,13 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Katze-Kuh (`cat-cow`) | `cat-cow-1.png`, `cat-cow-2.png` | ✅ |
 | World’s Greatest Stretch (`worlds-greatest-stretch`) | `worlds-greatest-stretch-1.png`, `worlds-greatest-stretch-2.png` | ✅ |
 | Hüftbeuger-Dehnung (`hip-flexor-stretch`) | `hip-flexor-stretch-1.png`, `hip-flexor-stretch-2.png` | ✅ |
-| Hüftbrücke (`glute-bridge`) | `glute-bridge-1.webp`, `glute-bridge-2.webp` | ☐ |
-| Seitlicher Ausfallschritt (`lateral-lunge`) | `lateral-lunge-1.webp`, `lateral-lunge-2.webp` | ☐ |
-| Russian Twist (`russian-twist`) | `russian-twist-1.webp`, `russian-twist-2.webp` | ☐ |
-| Dead Bug (`dead-bug`) | `dead-bug-1.webp`, `dead-bug-2.webp` | ☐ |
-| Halbkniender Press (`half-kneeling-press`) | `half-kneeling-press-1.webp`, `half-kneeling-press-2.webp` | ☐ |
-| Around the World (`around-the-world`) | `around-the-world-1.webp`, `around-the-world-2.webp` | ☐ |
-| **Gesamt: 29 Übungen** | **61 Bilder** | **49 von 61 erledigt** |
+| Hüftbrücke (`glute-bridge`) | `glute-bridge-1.webp`, `glute-bridge-2.webp` | ✅ |
+| Seitlicher Ausfallschritt (`lateral-lunge`) | `lateral-lunge-1.webp`, `lateral-lunge-2.webp` | ✅ |
+| Russian Twist (`russian-twist`) | `russian-twist-1.webp`, `russian-twist-2.webp` | ✅ |
+| Dead Bug (`dead-bug`) | `dead-bug-1.webp`, `dead-bug-2.webp` | ✅ |
+| Halbkniender Press (`half-kneeling-press`) | `half-kneeling-press-1.webp`, `half-kneeling-press-2.webp` | ✅ |
+| Around the World (`around-the-world`) | `around-the-world-1.webp`, `around-the-world-2.webp` | ✅ |
+| **Gesamt: 29 Übungen** | **61 Bilder** | **61 von 61 erledigt** |
 
 ---
 

@@ -26,4 +26,10 @@ export const IMAGES = {
   'high-pull': 2,
   'thruster': 2,
   'armbar': 2,
+  'glute-bridge': 2,
+  'lateral-lunge': 2,
+  'russian-twist': 2,
+  'dead-bug': 2,
+  'half-kneeling-press': 2,
+  'around-the-world': 2,
 };
