@@ -54,7 +54,7 @@ export const PROGRAMS = [
         name: 'B – Get-up, Ziehen & Drücken',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], note: 'Langsam! Jede Position kurz halten.' },
+          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], note: 'Langsam! Jede Position kurz halten. Erst ohne Kettlebell lernen, zum Beispiel mit einem Schuh auf der Faust.' },
           { type: 'sets', ex: 'row', sets: 3, reps: [8, 12] },
           { type: 'sets', ex: 'floor-press', sets: 2, reps: [8, 12] },
           { type: 'sets', ex: 'dead-bug', sets: 2, reps: [5, 8], note: 'Langsam, der untere Rücken bleibt am Boden.' },
@@ -187,7 +187,7 @@ export const PROGRAMS = [
           { type: 'timed', ex: 'halo', seconds: 45, light: true, note: 'Nach der Hälfte die Richtung wechseln.' },
           { type: 'timed', ex: 'goblet-squat', seconds: 45, light: true, note: 'Unten halten und sanft hin und her wiegen.' },
           { type: 'timed', ex: 'armbar', seconds: 30, sides: true, light: true },
-          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5] },
+          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5], note: 'Erst ohne Kettlebell lernen, der Arm zeigt trotzdem senkrecht nach oben.' },
           { type: 'timed', ex: 'suitcase-carry', seconds: 30, sides: true },
         ],
       },

@@ -82,7 +82,7 @@ function blockSummary(b) {
   if (b.type === 'circuit') return { title: `Zirkel · ${b.rounds} Runden`, sub: b.items.map((i) => `${i.reps ?? i.seconds + ' s'} ${EX[i.ex].name}`).join(', '), ex: b.items[0].ex };
   const ex = EX[b.ex];
   const w = weightFor(b);
-  const wTxt = w ? ` · ${kg(w)}` : '';
+  const wTxt = w ? ` · ${kg(w)}` : ex.bodyweightStart ? ' · ohne Kettlebell' : '';
   const side = ex.unilateral ? ' pro Seite' : '';
   if (b.type === 'sets') return { title: ex.name, sub: `${b.sets} × ${targetFor(b)} Wdh.${side}${wTxt}`, hint: `Ziel ${b.reps[0]}–${b.reps[1]}`, ex: b.ex };
   if (b.type === 'ladder') return { title: ex.name, sub: `${targetFor(b)} Leitern (${b.rungs.join('-')})${side}${wTxt}`, hint: `Ziel ${b.ladders[0]}–${b.ladders[1]} Leitern`, ex: b.ex };
@@ -232,8 +232,8 @@ function renderExercise(id) {
     <header class="top"><a href="#/uebungen" class="back">‹ Zurück</a><h1>${e.name}</h1><p class="muted small">${e.en} · ${e.muscles}</p></header>
     ${visualHtml(e, { size: 'lg' })}
     ${filmstripHtml(e)}
-    ${e.load !== 'none' ? `<section class="card row-between"><div><small class="muted">Dein Gewicht</small><br><b>${kg(s.weight)}</b>${s.reps ? ` · Ziel ${s.reps} Wdh.` : ''}</div>
-      <div class="chips">${bells().map((b) => `<button class="chip ${b === s.weight ? 'on' : ''}" data-w="${b}">${b}</button>`).join('')}</div></section>` : ''}
+    ${e.load !== 'none' ? `<section class="card row-between"><div><small class="muted">Dein Gewicht</small><br><b>${s.weight ? kg(s.weight) : 'ohne Kettlebell'}</b>${s.reps ? ` · Ziel ${s.reps} Wdh.` : ''}</div>
+      <div class="chips">${e.bodyweightStart ? `<button class="chip ${s.weight === 0 ? 'on' : ''}" data-w="0">ohne</button>` : ''}${bells().map((b) => `<button class="chip ${b === s.weight ? 'on' : ''}" data-w="${b}">${b}</button>`).join('')}</div></section>` : ''}
     <section class="card"><h3>So geht's</h3><ol>${e.steps.map((x) => `<li>${x}</li>`).join('')}</ol></section>
     <section class="card"><h3>Trainer-Hinweise</h3><ul class="cues">${e.cues.map((x) => `<li>${x}</li>`).join('')}</ul>
       <button class="btn ghost small" id="speak">Vorlesen</button></section>

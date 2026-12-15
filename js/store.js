@@ -171,7 +171,7 @@ export const bells = () => [...state.profile.bells].sort((a, b) => a - b);
 export function defaultWeight(exId) {
   const ex = EX[exId];
   const b = bells();
-  if (!ex || ex.load === 'none' || !b.length) return 0;
+  if (!ex || ex.load === 'none' || ex.bodyweightStart || !b.length) return 0;
   if (ex.load === 'light') return b[0];
   if (ex.load === 'heavy') return b[b.length - 1];
   return b[Math.floor((b.length - 1) / 2)];
@@ -189,7 +189,8 @@ export function nextBell(w, dir = 1) {
 export function exState(exId) {
   if (!state.ex[exId]) state.ex[exId] = { weight: defaultWeight(exId), fails: 0 };
   const s = state.ex[exId];
-  if (EX[exId]?.load !== 'none' && (!s.weight || !state.profile.bells.includes(s.weight))) {
+  const bodyweight = s.weight === 0 && EX[exId]?.bodyweightStart; // bewusst ohne Kettlebell
+  if (EX[exId]?.load !== 'none' && !bodyweight && (!s.weight || !state.profile.bells.includes(s.weight))) {
     // Kettlebell wurde entfernt → passende vorhandene wählen
     const b = bells();
     if (b.length) s.weight = b.reduce((best, x) => (Math.abs(x - s.weight) < Math.abs(best - s.weight) ? x : best), b[0]);

@@ -2,6 +2,8 @@
 // load: welche Kettlebell standardmäßig genutzt wird ('light' | 'medium' | 'heavy' | 'none').
 // spoken / spokenPlural: optionale Lautschrift nur für die Sprachausgabe (englische Namen,
 //        z. B. „Goblet Skwott“), Plural für Ansagen wie „zehn Swings“.
+// bodyweightStart: Übung zuerst ohne Kettlebell lernen (Startgewicht 0 = „ohne Kettlebell“,
+//        die Steigerung führt dann zur leichtesten Kettlebell).
 // poses: Positionen für die Platzhalter-Illustration (siehe data/poses.js) – gleichzeitig
 //        die Reihenfolge der KI-Bilder (img/exercises/<id>-1.webp, -2.webp, …).
 
@@ -272,6 +274,7 @@ export const EXERCISES = [
     spokenPlural: 'Get apps',
     cat: 'kraft',
     load: 'light',
+    bodyweightStart: true,
     unilateral: true,
     muscles: 'Ganzkörper, Schulterstabilität, Rumpf',
     poses: ['getup_lying', 'getup_sit', 'getup_kneel', 'overhead_stand'],
@@ -459,6 +462,7 @@ export const EXERCISES = [
     spokenPlural: 'Windmühlen',
     cat: 'mobil',
     load: 'light',
+    bodyweightStart: true,
     unilateral: true,
     muscles: 'Hüftmobilität, seitlicher Rumpf, Schulterstabilität',
     poses: ['overhead_stand', 'windmill_bottom'],

@@ -81,9 +81,10 @@ function prevWorkStep(from) {
 /** Gewicht nur nennen, wenn es neu ist (force: bei neuer Übung immer). */
 function weightTxt(s, force = false) {
   const w = stepWeight(s);
-  if (!w || EX[s.ex].load === 'none') return '';
+  if (EX[s.ex].load === 'none' || (!w && !EX[s.ex].bodyweightStart)) return '';
   if (!force && w === W.lastWeight) return '';
   W.lastWeight = w;
+  if (!w) return 'ohne Kettlebell';
   if (s.light && bells().length > 1 && w === bells()[0]) return 'mit der leichten Kettlebell';
   return coach.weightPhrase(w);
 }
@@ -590,7 +591,7 @@ function chooseWeight(s) {
   const dlg = document.createElement('div');
   dlg.className = 'sheet';
   dlg.innerHTML = `<div class="sheet-card"><h3>Kettlebell für ${EX[s.ex].name}</h3>
-    <div class="chips">${b.map((x) => `<button class="chip ${x === cur ? 'on' : ''}" data-w="${x}">${x} kg</button>`).join('')}</div>
+    <div class="chips">${EX[s.ex].bodyweightStart ? `<button class="chip ${cur === 0 ? 'on' : ''}" data-w="0">ohne</button>` : ''}${b.map((x) => `<button class="chip ${x === cur ? 'on' : ''}" data-w="${x}">${x} kg</button>`).join('')}</div>
     <button class="btn ghost" data-w="">Abbrechen</button></div>`;
   document.body.appendChild(dlg);
   dlg.onclick = (e) => {
