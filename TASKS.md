@@ -17,6 +17,21 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 - [ ] T4 · Claude Code · Review und Qualitätskontrolle jedes weiteren Bild-PRs (laufend)
   - Geprüft werden Technik, Stil, Ausschnitt, Dateigrößen, Einträge in `images.js` und `sw.js` sowie die Darstellung in App und Trainer.
 
+- [ ] T13 · Codex · Bilder für den Körpergewicht-Plan
+  - Prompts in `docs/BILD-PROMPTS.md`, Abschnitt 3b. Ohne Kettlebell; Rucksack schlicht dunkelgrau, ohne Logo.
+  - Stufen-Übungen haben eigene Bild-Schlüssel je Stufe (`img` in `data/exercises.js`). In `data/images.js` den Schlüssel eintragen, z. B. `'pushup-wall': 2`, und die Dateien in den Precache von `sw.js` aufnehmen.
+  - Gern in Gruppen einreichen, zuerst die Basis-Bilder (Stufen, die ein Einsteiger zuerst sieht).
+  - 59 Dateien unter `img/exercises/`:
+    - `pushup-1.webp`, `pushup-2.webp`, `pushup-wall-1.webp`, `pushup-wall-2.webp`, `pushup-knee-1.webp`, `pushup-knee-2.webp`, `pushup-raised-1.webp`, `pushup-raised-2.webp`, `pushup-pack-1.webp`, `pushup-pack-2.webp`, `pushup-archer-1.webp`, `pushup-archer-2.webp`
+    - `squat-1.webp`, `squat-2.webp`, `squat-pack-1.webp`, `squat-pack-2.webp`
+    - `split-squat-1.webp`, `split-squat-2.webp`, `split-squat-pack-1.webp`, `split-squat-pack-2.webp`, `split-squat-wall-1.webp`, `split-squat-wall-2.webp`, `split-squat-wall-pack-1.webp`, `split-squat-wall-pack-2.webp`, `split-squat-skater-1.webp`, `split-squat-skater-2.webp`
+    - `backpack-row-1.webp`, `backpack-row-2.webp`, `backpack-row-one-arm-1.webp`, `backpack-row-one-arm-2.webp`
+    - `bridge-1.webp`, `bridge-2.webp`, `bridge-pack-1.webp`, `bridge-pack-2.webp`, `bridge-single-1.webp`, `bridge-single-2.webp`, `bridge-single-pack-1.webp`, `bridge-single-pack-2.webp`
+    - `pike-pushup-1.webp`, `pike-pushup-2.webp`, `pike-pushup-raised-1.webp`, `pike-pushup-raised-2.webp`, `pike-pushup-wall-1.webp`, `pike-pushup-wall-2.webp`
+    - `ytw-1.webp`, `ytw-2.webp`, `ytw-3.webp`
+    - `back-extension-1.webp`, `back-extension-2.webp`, `back-extension-superman-1.webp`, `back-extension-superman-2.webp`
+    - `mountain-climber-1.webp`, `mountain-climber-2.webp`, `squat-thrust-1.webp`, `squat-thrust-2.webp`, `arm-circles-1.webp`, `arm-circles-2.webp`, `chest-stretch-1.webp`, `chest-stretch-2.webp`
+
 ## In Arbeit
 
 - (nichts)

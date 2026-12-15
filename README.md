@@ -6,11 +6,13 @@ Ein persönlicher Kettlebell-Trainer als Web-App (PWA) – läuft im Browser, l�
 
 - **Einrichtung in drei Schritten:** vorhandene Kettlebells, Trainingstage, Ziele.
 - **Heute:** Wochenübersicht und das nächste Workout des aktiven Plans.
-- **4 Trainingspläne:** Grundlagen (Technik & Basis), Kraft, Kondition (EMOM, Tabata, Zirkel), Mobilität & Rücken.
+- **5 Trainingspläne:** Grundlagen (Technik & Basis), Kraft, Kondition (EMOM, Tabata, Zirkel), Mobilität & Rücken und Körpergewicht (ohne Kettlebell).
+- **Körpergewicht-Plan:** 6 Wochen, 4 Einheiten pro Woche mit je 15–20 Minuten Haupttraining. Nur Boden, Wand und ein beladbarer Rucksack (leicht etwa 5 kg, mittel etwa 10 kg, schwer 15 kg oder mehr). Supersätze, Intervall-Paare, Leitern und Tabata; auf jedes Drücken kommt ein Ziehen (Rudern mit Rucksack, Y-T-W, Rückenstrecker). Eigenes Aufwärmen und Cool-down ohne Kettlebell.
 - **Geführtes Training (Trainer-Modus):** Schritt für Schritt mit Bild, Ziel und Gewicht, Countdowns für Pausen und Zeitübungen, Sprachansagen auf Deutsch, Signaltöne, Vibration (Android) und Bildschirm-wach-Halten.
 - **Aufwärmen nach dem RAMP-Prinzip:** Nach den Mobilitätsübungen folgt ein lockerer Aufwärmsatz der ersten Hauptübung (etwa 5 Wdh., beim Get-up 1 je Seite) mit der nächstleichteren Kettlebell. Er zählt nicht für Verlauf und Steigerung und entfällt, wenn das Aufwärmen ausgeschaltet ist.
+- **Stufen statt Kettlebell:** Körpergewicht-Übungen haben Stufen von leicht nach schwer, z. B. Liegestütz an der Wand → Knie → Boden → Füße erhöht → mit Rucksack → Archer. Am oberen Ende des Wiederholungsbereichs schlägt der Trainer die nächste Stufe vor (wer schon in allen Sätzen das obere Ziel schafft, steigt direkt auf), bei wiederholten Problemen eine Stufe zurück. Die Stufe lässt sich auf der Übungsseite und im Trainer wählen; der Aufwärmsatz nutzt die nächstleichtere Stufe.
 - **Automatische Steigerung (Doppel-Progression):** Nach dem Training bewertest du jede Übung mit *leicht / gut / schwer*. Der Trainer erhöht erst die Wiederholungen bis zum oberen Zielbereich – hast du mehr geschafft als geplant, übernimmt er diese Zahl – und schlägt dann die nächstschwerere Kettlebell vor – oder nimmt bei wiederholten Problemen etwas zurück.
-- **Übungsbibliothek:** 29 Übungen mit Ablauf, Trainer-Hinweisen und typischen Fehlern. Solange keine echten Bilder hinterlegt sind, zeigen animierte Strichfiguren die Bewegung.
+- **Übungsbibliothek:** 41 Übungen mit Ablauf, Trainer-Hinweisen und typischen Fehlern. Solange keine echten Bilder hinterlegt sind, zeigen animierte Strichfiguren die Bewegung.
 - **Verlauf:** absolvierte Trainings mit Sätzen, Gewichten und bewegtem Volumen.
 - **Einstellungen:** Kettlebells, Trainingstage, Sprachausgabe, Export/Import der Daten als JSON-Sicherung.
 

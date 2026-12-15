@@ -1,7 +1,7 @@
 # Übungsbilder mit ChatGPT erzeugen – Anleitung & fertige Prompts
 
 Mit dieser Anleitung erzeugst du in ChatGPT (Bildgenerierung) einheitliche Illustrationen für alle
-29 Übungen der App – insgesamt **62 Bilder**. Jede Übung braucht pro Position aus `poses` in
+29 Kettlebell-Übungen der App – insgesamt **62 Bilder** – sowie für den Körpergewicht-Plan (Abschnitt 3b). Jede Übung braucht pro Position aus `poses` in
 `data/exercises.js` genau ein Bild, in genau der Reihenfolge, in der sie hier aufgeführt sind.
 
 ---
@@ -630,6 +630,406 @@ Same character and style. Three-quarter front view (character turned about 30 de
 
 ---
 
+## 3b. Körpergewicht-Plan (ohne Kettlebell)
+
+Gleiche Figur, gleicher Stil, gleicher Hintergrund wie oben – aber **ohne Kettlebell**.
+Als Zusatzgewicht dient ein **schlichter dunkelgrauer Rucksack ohne Logo, ohne Aufdruck und ohne
+Markenzeichen** (mittelgroß, Tragegriff oben, zwei Schultergurte, Brust- und Hüftgurt).
+Wo eine **Wand** vorkommt: als schlichte, hellgraue senkrechte Fläche am Bildrand, ohne Textur.
+
+**Stufen-Bilder:** Stufen-Übungen haben eigene Bilder je Stufe, wenn die Stufe anders aussieht.
+Der Dateiname beginnt dann mit dem Bild-Schlüssel der Stufe (`img` in `data/exercises.js`), z. B.
+`pushup-wall-1.webp`. In `data/images.js` wird dieser Schlüssel eingetragen (`'pushup-wall': 2`).
+Alle Dateien als WebP, 800 × 800 px, Hintergrund #F0F0F0 (Details in `AGENTS.md`).
+
+Einmal vor dieser Serie senden:
+
+```text
+Same character and style as before. For the following images there is NO kettlebell. Where a backpack appears, it is one plain dark-grey medium-sized backpack with a top carry handle, two shoulder straps and a chest and hip strap, completely without logos, text, patches or brand marks. Where a wall appears, it is a plain light-grey vertical surface at the edge of the image, no texture.
+```
+
+---
+
+### Liegestütz – `pushup` (Stufe 3, Basis)
+
+**Technik:** Körper eine gerade Linie von Kopf bis Fersen, Hände etwas breiter als schulterbreit
+unter den Schultern, Ellbogen etwa 45° zum Körper. Bodenübung, deshalb leicht von oben.
+
+`pushup-1.webp`
+```text
+Same character and style. Side view from slightly above, facing right. Push-up, top position: hands on the floor slightly wider than shoulder-width directly under the shoulders, arms straight, fingers pointing forward. Body in one straight line from head to heels, glutes and core braced, no sagging hips, balls of the feet on the floor. Neck neutral, eyes looking at the floor slightly ahead of the hands.
+```
+
+`pushup-2.webp`
+```text
+Same character and style. Side view from slightly above, facing right, same camera position and scale as the previous image. Push-up, bottom position: chest a fist's width above the floor, elbows bent and angled back about 45 degrees from the torso, forearms near vertical. Body still one straight line from head to heels, no sagging hips. Neck neutral.
+```
+
+### Liegestütz an der Wand – Stufe 1 (`pushup-wall`)
+
+`pushup-wall-1.webp`
+```text
+Same character and style. Side view, facing right. Wall push-up, start position: the character stands about one arm's length plus a step away from a wall on the right side of the image, body leaning forward in one straight line from heels to head, hands flat on the wall at shoulder height and shoulder-width, arms straight. Feet flat, glutes and core braced.
+```
+
+`pushup-wall-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Wall push-up, bottom position: elbows bent about 45 degrees from the torso, chest close to the wall, body still in one straight line from heels to head, heels may lift slightly. Neck neutral.
+```
+
+### Knie-Liegestütz – Stufe 2 (`pushup-knee`)
+
+`pushup-knee-1.webp`
+```text
+Same character and style. Side view from slightly above, facing right. Knee push-up, top position: knees on the floor, lower legs lifted slightly with ankles crossed, hands under the shoulders, arms straight. Straight line from knees through hips to head, no bend at the hips.
+```
+
+`pushup-knee-2.webp`
+```text
+Same character and style. Side view from slightly above, facing right, same camera position and scale. Knee push-up, bottom position: chest just above the floor, elbows angled back about 45 degrees, straight line from knees to head.
+```
+
+### Liegestütz mit erhöhten Füßen – Stufe 4 (`pushup-raised`)
+
+`pushup-raised-1.webp`
+```text
+Same character and style. Side view from slightly above, facing right. Decline push-up, top position: the full dark-grey backpack lies flat on the floor at the left side, the character's feet (balls of the feet) rest on top of it. Hands on the floor under the shoulders, arms straight, body in one straight line sloping slightly down toward the head.
+```
+
+`pushup-raised-2.webp`
+```text
+Same character and style. Side view from slightly above, facing right, same camera position and scale. Decline push-up, bottom position: feet on the flat backpack, chest just above the floor, elbows angled back about 45 degrees, body straight, no sagging hips.
+```
+
+### Liegestütz mit Rucksack – Stufe 5 (`pushup-pack`)
+
+`pushup-pack-1.webp`
+```text
+Same character and style. Side view from slightly above, facing right. Weighted push-up, top position: the dark-grey backpack is worn tightly on the back, chest and hip straps closed, sitting high between the shoulder blades. Hands under the shoulders, arms straight, body in one straight line from head to heels.
+```
+
+`pushup-pack-2.webp`
+```text
+Same character and style. Side view from slightly above, facing right, same camera position and scale. Weighted push-up, bottom position: backpack tight on the back, chest just above the floor, elbows angled back about 45 degrees, body straight.
+```
+
+### Archer-Liegestütz – Stufe 6 (`pushup-archer`)
+
+**Ansicht:** schräg von vorne, damit der seitlich gestreckte Arm zu sehen ist.
+
+`pushup-archer-1.webp`
+```text
+Same character and style. Three-quarter front view from slightly above (character turned about 30 degrees toward the viewer, head toward the right). Archer push-up, top position: hands on the floor about twice shoulder-width apart, arms straight, body in one straight line from head to heels.
+```
+
+`pushup-archer-2.webp`
+```text
+Same character and style, same camera position and scale. Archer push-up, bottom position: the body is lowered toward the character's right hand, right elbow bent about 90 degrees close to the body, the left arm stays almost straight and extended out to the side with the hand flat on the floor. Body straight, hips level.
+```
+
+---
+
+### Kniebeuge – `squat` (Stufe 1, Basis)
+
+`squat-1.webp`
+```text
+Same character and style. Side view, facing right. Bodyweight squat, standing: feet slightly wider than hip-width, toes slightly out, standing tall, arms stretched forward at shoulder height for balance. Neutral spine.
+```
+
+`squat-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Bodyweight squat, bottom position: thighs about parallel to the floor or slightly below, heels flat, knees tracking over the toes, torso upright with a neutral back, arms stretched forward at shoulder height.
+```
+
+### Kniebeuge mit Rucksack – Stufen 2–4 (`squat-pack`)
+
+`squat-pack-1.webp`
+```text
+Same character and style. Side view, facing right. Backpack squat, standing: the full dark-grey backpack is hugged upright against the chest with both arms, like a goblet squat, elbows pointing down. Feet slightly wider than hip-width, standing tall.
+```
+
+`squat-pack-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Backpack squat, bottom position: backpack hugged against the chest, thighs about parallel to the floor, heels flat, knees over the toes, torso upright, back neutral.
+```
+
+---
+
+### Split Squat – `split-squat` (Stufe 1, Basis)
+
+`split-squat-1.webp`
+```text
+Same character and style. Side view, facing right. Split squat, top position: long staggered stance, right foot flat in front, left foot behind on the ball of the foot, both legs nearly straight, torso upright, hands on the hips.
+```
+
+`split-squat-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Split squat, bottom position: front knee bent about 90 degrees over the front foot, rear knee hovering just above the floor, torso upright, hands on the hips.
+```
+
+### Split Squat mit Rucksack – Stufe 2 (`split-squat-pack`)
+
+`split-squat-pack-1.webp`
+```text
+Same character and style. Side view, facing right. Split squat with backpack, top position: the dark-grey backpack worn tightly on the back, both hands holding the shoulder straps at chest height. Long staggered stance, right foot in front, legs nearly straight, torso upright.
+```
+
+`split-squat-pack-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Split squat with backpack, bottom position: backpack tight on the back, hands on the shoulder straps, front knee bent 90 degrees, rear knee just above the floor, torso upright.
+```
+
+### Bulgarische Kniebeuge an der Wand – Stufe 3 (`split-squat-wall`)
+
+`split-squat-wall-1.webp`
+```text
+Same character and style. Side view, facing right. Wall-supported Bulgarian split squat, top position: a wall on the left side of the image. The character stands about one leg length in front of the wall, facing away from it; the top of the left (rear) foot rests flat against the wall at about knee height. The right foot is flat on the floor in front, right leg nearly straight, torso upright, hands on the hips.
+```
+
+`split-squat-wall-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Wall-supported Bulgarian split squat, bottom position: rear foot still on the wall, front knee bent about 90 degrees over the front foot, rear knee lowered toward the floor, torso upright with a slight forward lean, hands on the hips.
+```
+
+### Bulgarische Kniebeuge mit Rucksack – Stufe 4 (`split-squat-wall-pack`)
+
+`split-squat-wall-pack-1.webp`
+```text
+Same character and style. Same as the wall-supported Bulgarian split squat top position (rear foot on the wall on the left), but the dark-grey backpack is worn tightly on the back and both hands hold the shoulder straps.
+```
+
+`split-squat-wall-pack-2.webp`
+```text
+Same character and style, same camera position and scale. Wall-supported Bulgarian split squat with backpack, bottom position: rear foot on the wall, front knee bent about 90 degrees, rear knee low, backpack tight on the back, hands on the shoulder straps, torso upright.
+```
+
+### Skater Squat – Stufe 5 (`split-squat-skater`)
+
+`split-squat-skater-1.webp`
+```text
+Same character and style. Side view, facing right. Skater squat, top position: standing on the right leg, the left knee bent so the left foot is lifted behind the body. Arms stretched forward at shoulder height. A folded towel lies on the floor behind the standing foot.
+```
+
+`split-squat-skater-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Skater squat, bottom position: the right knee deeply bent, right heel flat, torso leaning forward with a neutral back, arms forward for balance; the left knee gently touches the folded towel behind, left foot off the floor.
+```
+
+---
+
+### Rudern mit Rucksack – `backpack-row` (Stufen 1–3, beidhändig)
+
+`backpack-row-1.webp`
+```text
+Same character and style. Side view, facing right. Two-hand backpack row, bottom position: feet hip-width, hip hinge with torso inclined about 45 degrees, back flat and neutral, knees softly bent. Both arms straight, both hands holding the dark-grey backpack by its shoulder straps, the backpack hanging below the shoulders close to the shins.
+```
+
+`backpack-row-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Two-hand backpack row, top position: same hinge, back flat. Elbows pulled back close to the body past the torso, shoulder blades squeezed, the backpack pulled up to the lower ribs.
+```
+
+### Einarmiges Rudern mit Rucksack – Stufen 4–5 (`backpack-row-one-arm`)
+
+`backpack-row-one-arm-1.webp`
+```text
+Same character and style. Side view, facing right. One-arm backpack row, bottom position: staggered stance, left foot forward, hip hinge with a flat back, the left hand rests on the left knee for support. The right arm hangs straight, holding the dark-grey backpack by its top carry handle below the right shoulder.
+```
+
+`backpack-row-one-arm-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. One-arm backpack row, top position: same stance and support, right elbow pulled back close to the body, backpack at the hip, shoulder down and back, torso not rotating.
+```
+
+---
+
+### Beckenheben – `bridge` (Stufe 1, Basis)
+
+Bodenübung, leicht von oben, Kopf links (wie die Hüftbrücke).
+
+`bridge-1.webp`
+```text
+Same character and style. Side view from slightly above, head on the left. Glute bridge without weight, bottom position: lying on the back, knees bent about 90 degrees, feet flat hip-width, arms lying on the floor beside the body, buttocks just above the floor.
+```
+
+`bridge-2.webp`
+```text
+Same character and style. Side view from slightly above, head on the left, same camera position and scale. Glute bridge, top position: hips lifted until knees, hips and shoulders form one straight line, glutes squeezed, ribs down, arms on the floor beside the body.
+```
+
+### Beckenheben mit Rucksack – Stufe 2 (`bridge-pack`)
+
+`bridge-pack-1.webp`
+```text
+Same character and style. Same as the glute bridge bottom position, but the full dark-grey backpack lies across the hip crease, held steady with both hands.
+```
+
+`bridge-pack-2.webp`
+```text
+Same character and style, same camera position and scale. Glute bridge top position with the backpack across the hips, held with both hands; knees, hips and shoulders in one line.
+```
+
+### Einbeiniges Beckenheben – Stufe 3 (`bridge-single`)
+
+`bridge-single-1.webp`
+```text
+Same character and style. Side view from slightly above, head on the left. Single-leg glute bridge, bottom position: right foot flat on the floor with the knee bent, left leg straight and extended upward at the same angle as the right thigh. Arms on the floor beside the body, buttocks just above the floor.
+```
+
+`bridge-single-2.webp`
+```text
+Same character and style, same camera position and scale. Single-leg glute bridge, top position: hips lifted on the right leg until knee, hips and shoulders form a line, left leg straight in line with the right thigh, pelvis level.
+```
+
+### Einbeiniges Beckenheben mit Rucksack – Stufe 4 (`bridge-single-pack`)
+
+`bridge-single-pack-1.webp`
+```text
+Same character and style. Same as the single-leg glute bridge bottom position, but the dark-grey backpack lies across the hip crease, held with both hands.
+```
+
+`bridge-single-pack-2.webp`
+```text
+Same character and style, same camera position and scale. Single-leg glute bridge top position with the backpack across the hips, held with both hands, pelvis level.
+```
+
+---
+
+### Pike-Liegestütz – `pike-pushup` (Stufe 1, Basis)
+
+`pike-pushup-1.webp`
+```text
+Same character and style. Side view, facing right. Pike push-up, top position: hands and feet on the floor, hips high so the body forms an inverted V, arms straight and in line with the back, head between the arms, legs nearly straight.
+```
+
+`pike-pushup-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Pike push-up, bottom position: hips stay high, elbows bent and pointing back, the top of the head lowered toward the floor just in front of the hands.
+```
+
+### Pike-Liegestütz mit erhöhten Füßen – Stufe 2 (`pike-pushup-raised`)
+
+`pike-pushup-raised-1.webp`
+```text
+Same character and style. Side view, facing right. Elevated pike push-up, top position: feet on the full dark-grey backpack lying flat on the floor on the left, hands on the floor, hips high, arms straight in line with the back.
+```
+
+`pike-pushup-raised-2.webp`
+```text
+Same character and style, same camera position and scale. Elevated pike push-up, bottom position: feet on the backpack, hips high, elbows bent, head lowered toward the floor in front of the hands.
+```
+
+### Pike-Liegestütz an der Wand – Stufe 3 (`pike-pushup-wall`)
+
+`pike-pushup-wall-1.webp`
+```text
+Same character and style. Side view, facing right. Wall pike push-up, top position: a wall on the left side of the image. The feet are placed on the wall at about hip height, legs nearly straight and roughly horizontal, hips above the shoulders, arms straight and vertical, hands on the floor, head between the arms.
+```
+
+`pike-pushup-wall-2.webp`
+```text
+Same character and style, same camera position and scale. Wall pike push-up, bottom position: feet on the wall, hips above the shoulders, elbows bent and pointing back, head lowered close to the floor in front of the hands.
+```
+
+---
+
+### Y-T-W am Boden – `ytw` (3 Bilder)
+
+Bauchlage, Kopf rechts, leicht von oben.
+
+`ytw-1.webp`
+```text
+Same character and style. Side view from slightly above, lying face down, head on the right. Prone Y raise: forehead just above the floor, legs long. Both arms extended forward-diagonally in a Y shape, thumbs up, lifted a few centimeters off the floor, shoulder blades down.
+```
+
+`ytw-2.webp`
+```text
+Same character and style, same camera position and scale. Prone T raise: lying face down, both arms extended straight out to the sides at shoulder height in a T shape, thumbs up, lifted slightly off the floor, shoulder blades squeezed.
+```
+
+`ytw-3.webp`
+```text
+Same character and style, same camera position and scale. Prone W: lying face down, elbows bent and pulled back toward the hips, hands beside the shoulders, arms forming a W, lifted slightly off the floor, shoulder blades squeezed together and down.
+```
+
+---
+
+### Rückenstrecker – `back-extension` (Stufen 1–2, Basis)
+
+`back-extension-1.webp`
+```text
+Same character and style. Side view from slightly above, lying face down, head on the right. Prone back extension, start: lying flat, legs long and hip-width, arms beside the body with palms down, forehead just above the floor.
+```
+
+`back-extension-2.webp`
+```text
+Same character and style, same camera position and scale. Prone back extension, top: glutes squeezed, chest lifted a hand's width off the floor, arms beside the body lifted slightly, eyes looking at the floor, neck long.
+```
+
+### Superman – Stufen 3–4 (`back-extension-superman`)
+
+`back-extension-superman-1.webp`
+```text
+Same character and style. Side view from slightly above, lying face down, head on the right. Superman, start: arms extended forward on the floor beyond the head, legs long, everything resting on the floor.
+```
+
+`back-extension-superman-2.webp`
+```text
+Same character and style, same camera position and scale. Superman, top: arms, chest and legs lifted a little off the floor at the same time, arms straight forward, legs straight, eyes on the floor, neck long.
+```
+
+---
+
+### Bergsteiger – `mountain-climber`
+
+`mountain-climber-1.webp`
+```text
+Same character and style. Side view from slightly above, facing right. Mountain climber: push-up position with hands under the shoulders, arms straight; the right knee is pulled forward toward the chest, the left leg extended back on the ball of the foot. Hips low, back flat.
+```
+
+`mountain-climber-2.webp`
+```text
+Same character and style, same camera position and scale. Mountain climber, legs switched: the left knee pulled toward the chest, the right leg extended back. Hips low, back flat.
+```
+
+### Squat Thrust – `squat-thrust`
+
+`squat-thrust-1.webp`
+```text
+Same character and style. Side view, facing right. Squat thrust, crouch position: deep squat, both hands flat on the floor just in front of the feet, back neutral, eyes looking slightly ahead.
+```
+
+`squat-thrust-2.webp`
+```text
+Same character and style. Side view from slightly above, facing right, same scale. Squat thrust, plank position: both feet stepped or jumped back, push-up position with straight arms, body in one straight line from head to heels.
+```
+
+### Armkreisen – `arm-circles`
+
+`arm-circles-1.webp`
+```text
+Same character and style. Side view, facing right. Arm circles: standing tall, feet hip-width, both arms straight and raised forward to shoulder height.
+```
+
+`arm-circles-2.webp`
+```text
+Same character and style. Side view, facing right, same camera position and scale. Arm circles: standing tall, both arms straight overhead, biceps next to the ears, ribs down.
+```
+
+### Brustdehnung an der Wand – `chest-stretch`
+
+`chest-stretch-1.webp`
+```text
+Same character and style. Side view, facing right. Wall chest stretch: a wall on the left side of the image. The character stands with the right side close to the wall, right forearm and palm placed flat on the wall at shoulder height behind the body, elbow bent 90 degrees, torso turned slightly away from the wall, shoulder down. Relaxed face.
+```
+
+`chest-stretch-2.webp`
+```text
+Same character and style, same camera position and scale. Wall chest stretch, higher variant: right arm placed on the wall diagonally higher, at about 45 degrees above shoulder height, torso turned slightly away from the wall, one foot a small step forward.
+```
+
+---
+
 ## 4. Checkliste aller Dateien
 
 Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
@@ -666,6 +1066,41 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Halbkniender Press (`half-kneeling-press`) | `half-kneeling-press-1.webp`, `half-kneeling-press-2.webp` | ✅ |
 | Around the World (`around-the-world`) | `around-the-world-1.webp`, `around-the-world-2.webp` | ✅ |
 | **Gesamt: 29 Übungen** | **62 Bilder** | **62 von 62 erledigt** |
+
+**Körpergewicht-Plan** (Bild-Schlüssel je Stufe, siehe Abschnitt 3b):
+
+| Übung / Stufe | Dateien | Status |
+|---|---|---|
+| Liegestütz (`pushup`) | `pushup-1.webp`, `pushup-2.webp` | ☐ |
+| Liegestütz an der Wand | `pushup-wall-1.webp`, `pushup-wall-2.webp` | ☐ |
+| Knie-Liegestütz | `pushup-knee-1.webp`, `pushup-knee-2.webp` | ☐ |
+| Liegestütz mit erhöhten Füßen | `pushup-raised-1.webp`, `pushup-raised-2.webp` | ☐ |
+| Liegestütz mit Rucksack | `pushup-pack-1.webp`, `pushup-pack-2.webp` | ☐ |
+| Archer-Liegestütz | `pushup-archer-1.webp`, `pushup-archer-2.webp` | ☐ |
+| Kniebeuge (`squat`) | `squat-1.webp`, `squat-2.webp` | ☐ |
+| Kniebeuge mit Rucksack | `squat-pack-1.webp`, `squat-pack-2.webp` | ☐ |
+| Split Squat (`split-squat`) | `split-squat-1.webp`, `split-squat-2.webp` | ☐ |
+| Split Squat mit Rucksack | `split-squat-pack-1.webp`, `split-squat-pack-2.webp` | ☐ |
+| Bulgarische Kniebeuge | `split-squat-wall-1.webp`, `split-squat-wall-2.webp` | ☐ |
+| Bulgarische Kniebeuge mit Rucksack | `split-squat-wall-pack-1.webp`, `split-squat-wall-pack-2.webp` | ☐ |
+| Skater Squat | `split-squat-skater-1.webp`, `split-squat-skater-2.webp` | ☐ |
+| Rudern mit Rucksack (`backpack-row`) | `backpack-row-1.webp`, `backpack-row-2.webp` | ☐ |
+| Einarmiges Rudern mit Rucksack | `backpack-row-one-arm-1.webp`, `backpack-row-one-arm-2.webp` | ☐ |
+| Beckenheben (`bridge`) | `bridge-1.webp`, `bridge-2.webp` | ☐ |
+| Beckenheben mit Rucksack | `bridge-pack-1.webp`, `bridge-pack-2.webp` | ☐ |
+| Einbeiniges Beckenheben | `bridge-single-1.webp`, `bridge-single-2.webp` | ☐ |
+| Einbeiniges Beckenheben mit Rucksack | `bridge-single-pack-1.webp`, `bridge-single-pack-2.webp` | ☐ |
+| Pike-Liegestütz (`pike-pushup`) | `pike-pushup-1.webp`, `pike-pushup-2.webp` | ☐ |
+| Pike-Liegestütz mit erhöhten Füßen | `pike-pushup-raised-1.webp`, `pike-pushup-raised-2.webp` | ☐ |
+| Pike-Liegestütz an der Wand | `pike-pushup-wall-1.webp`, `pike-pushup-wall-2.webp` | ☐ |
+| Y-T-W am Boden (`ytw`) | `ytw-1.webp`, `ytw-2.webp`, `ytw-3.webp` | ☐ |
+| Rückenstrecker (`back-extension`) | `back-extension-1.webp`, `back-extension-2.webp` | ☐ |
+| Superman | `back-extension-superman-1.webp`, `back-extension-superman-2.webp` | ☐ |
+| Bergsteiger (`mountain-climber`) | `mountain-climber-1.webp`, `mountain-climber-2.webp` | ☐ |
+| Squat Thrust (`squat-thrust`) | `squat-thrust-1.webp`, `squat-thrust-2.webp` | ☐ |
+| Armkreisen (`arm-circles`) | `arm-circles-1.webp`, `arm-circles-2.webp` | ☐ |
+| Brustdehnung an der Wand (`chest-stretch`) | `chest-stretch-1.webp`, `chest-stretch-2.webp` | ☐ |
+| **Gesamt: 12 Übungen, 29 Bild-Schlüssel** | **59 Bilder** | **0 von 59 erledigt** |
 
 ---
 

@@ -99,6 +99,7 @@ Ziel: Keine Trainingsdaten verlassen das Gerät, und es kann kein fremder Code i
 **Dateien**
 - Pfad: `img/exercises/<id>-<n>.webp`. `<id>` ist exakt die Übungs-ID aus `data/exercises.js`. `<n>` beginnt bei 1 und folgt der Reihenfolge von `poses` der Übung.
 - Pro Übung gibt es **genau so viele Bilder wie Einträge in `poses`**, z. B. `getup`: 5, `push-press`: 3, sonst 2.
+- Stufen-Übungen des Körpergewicht-Plans (`levels` in `data/exercises.js`) haben je Stufe einen eigenen Bild-Schlüssel `img`, z. B. `pushup-wall`. Dateien dann `img/exercises/<img>-<n>.webp`, Anzahl nach `poses` der Stufe, Eintrag in `data/images.js` unter dem Schlüssel.
 - Format: **quadratisch 800 × 800 px**, WebP mit Qualität ca. 80, höchstens ca. 100 KB pro Bild (bisherige Bilder: ca. 10 KB).
 
 **Hintergrund**
