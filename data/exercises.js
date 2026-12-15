@@ -276,11 +276,13 @@ export const EXERCISES = [
     muscles: 'Ganzkörper, Schulterstabilität, Rumpf',
     poses: ['getup_lying', 'getup_sit', 'getup_kneel', 'overhead_stand'],
     steps: [
-      'Auf dem Rücken liegen, Kettlebell mit gestrecktem Arm über der Schulter. Bein auf der Kettlebell-Seite aufstellen, anderer Arm und Bein im 45°-Winkel abgelegt.',
+      'Seitlich liegen, die Kettlebell mit beiden Händen greifen, an die Brust ziehen, auf den Rücken rollen und mit beiden Händen nach oben drücken.',
+      'Kettlebell mit gestrecktem Arm über der Schulter. Bein auf der Kettlebell-Seite aufstellen, anderer Arm und Bein im 45°-Winkel abgelegt.',
       'Über den Ellbogen hochrollen, dann auf die Hand drücken (Sitz).',
       'Hüfte anheben (Brücke), das gestreckte Bein nach hinten unter den Körper fädeln, Knie absetzen.',
       'Oberkörper aufrichten in den Halbkniestand.',
       'Aufstehen. Danach Schritt für Schritt in umgekehrter Reihenfolge zurück.',
+      'Liegend die Kettlebell mit beiden Händen zur Brust holen und seitlich abrollen – nie einarmig ablegen.',
     ],
     cues: [
       'Langsam – jeder Schritt ist eine eigene Position.',
@@ -292,6 +294,7 @@ export const EXERCISES = [
       'Zu schnell, mit Schwung.',
       'Arm wird gebeugt oder kippt aus der Senkrechten.',
       'Zu schwer starten – erst mit Schuh oder ganz leichter Kettlebell üben.',
+      'Kettlebell einarmig vom Boden hochdrücken oder einarmig ablegen.',
     ],
   },
   {
@@ -433,9 +436,11 @@ export const EXERCISES = [
     muscles: 'Brust, Trizeps, Schultern',
     poses: ['floor_down', 'floor_up'],
     steps: [
-      'Auf dem Rücken liegen, Knie aufgestellt. Kettlebell in der Hand, Oberarm liegt im 45°-Winkel am Boden.',
+      'Seitlich liegen, die Kettlebell mit beiden Händen an die Brust ziehen und auf den Rücken rollen.',
+      'Knie aufgestellt, Kettlebell in einer Hand, Oberarm liegt im 45°-Winkel am Boden.',
       'Kettlebell senkrecht nach oben drücken, bis der Arm gestreckt ist.',
       'Kontrolliert absenken, bis der Ellbogen den Boden berührt.',
+      'Zum Ablegen die Kettlebell mit beiden Händen zur Brust holen und seitlich abrollen.',
     ],
     cues: [
       'Handgelenk gerade.',
@@ -534,10 +539,10 @@ export const EXERCISES = [
     muscles: 'Schulterstabilität, Brustwirbelsäule',
     poses: ['floor_up', 'armbar_roll'],
     steps: [
-      'Auf dem Rücken liegen, Kettlebell mit gestrecktem Arm über der Schulter.',
+      'Kettlebell mit beiden Händen an die Brust holen, auf den Rücken rollen und mit beiden Händen über die Schulter drücken.',
       'Das Bein auf der Kettlebell-Seite aufstellen und über das andere Bein auf die Seite rollen.',
       'Arm bleibt senkrecht, Blick zur Kettlebell, in der Position ruhig atmen.',
-      'Langsam zurückrollen.',
+      'Langsam zurückrollen, die Kettlebell mit beiden Händen zur Brust holen und seitlich ablegen.',
     ],
     cues: [
       'Arm senkrecht, Schulter gepackt.',
