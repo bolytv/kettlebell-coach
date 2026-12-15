@@ -1,7 +1,7 @@
 # Übungsbilder mit ChatGPT erzeugen – Anleitung & fertige Prompts
 
 Mit dieser Anleitung erzeugst du in ChatGPT (Bildgenerierung) einheitliche Illustrationen für alle
-29 Übungen der App – insgesamt **61 Bilder**. Jede Übung braucht pro Position aus `poses` in
+29 Übungen der App – insgesamt **62 Bilder**. Jede Übung braucht pro Position aus `poses` in
 `data/exercises.js` genau ein Bild, in genau der Reihenfolge, in der sie hier aufgeführt sind.
 
 ---
@@ -266,26 +266,31 @@ Same character and style. Side view, facing right. Single-arm kettlebell bent-ov
 
 ### Turkish Get-up – `getup`
 
-**Technik:** Der Arm mit der Kettlebell bleibt in **allen** Phasen senkrecht und gestreckt,
-Handgelenk gerade, Schulter gepackt, Blick zur Kettlebell, bis man steht. 4 Bilder = 4 Phasen.
+**Technik:** Nach dem beidhändigen Hochdrücken bleibt der Arm mit der Kettlebell beim Aufstehen und Zurücklegen senkrecht und gestreckt,
+Handgelenk gerade, Schulter gepackt, Blick zur Kettlebell, bis man steht. Das erste Bild zeigt die Vorbereitung, danach folgen vier Bewegungsphasen.
 Für die Bodenphasen ist eine leicht erhöhte Seitenansicht erlaubt, damit man den Körper gut sieht.
 
 `getup-1.png`
 ```text
-Same character and style. Side view from slightly above, head on the left, body extended to the right. Turkish get-up, phase 1 – lying: character lies on their back. Right arm fully straight and vertical, pointing at the ceiling, hand gripping the handle, wrist straight, kettlebell resting on the back of the forearm above the right shoulder. Right knee bent, right foot flat on the floor. Left leg straight on the floor at about 45 degrees out; left arm straight on the floor at about 45 degrees from the body, palm down. Eyes looking at the kettlebell.
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Turkish get-up setup: character lies on their back and holds the kettlebell with BOTH hands on the handle, pulled in close to the right side of the chest, both elbows bent and tucked near the body, kettlebell resting on the right forearm. Right knee bent, right foot flat on the floor. Left leg straight on the floor at about 45 degrees out. Back flat on the floor, eyes looking at the kettlebell. Same scale, camera position and floor line as the existing getup images.
 ```
 
 `getup-2.png`
 ```text
-Same character and style. Side view, facing right. Turkish get-up, phase 2 – seated on the hand: torso raised to about 60 degrees, supported on the straight left arm, left palm flat on the floor behind and to the side of the hips. Right knee bent with right foot flat, left leg straight on the floor. Right arm remains fully straight and vertical, kettlebell overhead above the right shoulder, wrist straight. Chest open, shoulders packed. Eyes looking up at the kettlebell.
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Turkish get-up, phase 1 – lying: character lies on their back. Right arm fully straight and vertical, pointing at the ceiling, hand gripping the handle, wrist straight, kettlebell resting on the back of the forearm above the right shoulder. Right knee bent, right foot flat on the floor. Left leg straight on the floor at about 45 degrees out; left arm straight on the floor at about 45 degrees from the body, palm down. Eyes looking at the kettlebell.
 ```
 
 `getup-3.png`
 ```text
-Same character and style. Side view, facing right. Turkish get-up, phase 3 – half-kneeling with arm overhead: left knee on the floor, right foot flat in front, right knee at 90 degrees above the ankle. Torso fully upright, hips extended, back neutral. Right arm straight and vertical above the right shoulder, biceps next to the ear, wrist straight, kettlebell resting on the back of the forearm. Left arm relaxed at the side. Eyes looking straight ahead.
+Same character and style. Side view, facing right. Turkish get-up, phase 2 – seated on the hand: torso raised to about 60 degrees, supported on the straight left arm, left palm flat on the floor behind and to the side of the hips. Right knee bent with right foot flat, left leg straight on the floor. Right arm remains fully straight and vertical, kettlebell overhead above the right shoulder, wrist straight. Chest open, shoulders packed. Eyes looking up at the kettlebell.
 ```
 
 `getup-4.png`
+```text
+Same character and style. Side view, facing right. Turkish get-up, phase 3 – half-kneeling with arm overhead: left knee on the floor, right foot flat in front, right knee at 90 degrees above the ankle. Torso fully upright, hips extended, back neutral. Right arm straight and vertical above the right shoulder, biceps next to the ear, wrist straight, kettlebell resting on the back of the forearm. Left arm relaxed at the side. Eyes looking straight ahead.
+```
+
+`getup-5.png`
 ```text
 Same character and style. Side view, facing right. Turkish get-up, phase 4 – standing finish: standing tall, feet hip-width apart, hips fully extended, glutes and abs tight, no arched back. Right arm straight and vertical directly over the shoulder, biceps next to the ear, wrist straight, kettlebell resting on the back of the forearm. Left arm relaxed at the side. Head neutral, eyes straight ahead.
 ```
@@ -640,7 +645,7 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Push Press (`push-press`) | `push-press-1.png`, `push-press-2.png`, `push-press-3.png` | ✅ |
 | Front Squat (`front-squat`) | `front-squat-1.png`, `front-squat-2.png` | ✅ |
 | Einarmiges Rudern (`row`) | `row-1.png`, `row-2.png` | ✅ |
-| Turkish Get-up (`getup`) | `getup-1.png`, `getup-2.png`, `getup-3.png`, `getup-4.png` | ✅ |
+| Turkish Get-up (`getup`) | `getup-1.png`, `getup-2.png`, `getup-3.png`, `getup-4.png`, `getup-5.png` | ✅ |
 | Snatch (`snatch`) | `snatch-1.png`, `snatch-2.png` | ✅ |
 | Halo (`halo`) | `halo-1.png`, `halo-2.png` | ✅ |
 | Koffertragen (`suitcase-carry`) | `suitcase-carry-1.png`, `suitcase-carry-2.png` | ✅ |
@@ -660,7 +665,7 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Dead Bug (`dead-bug`) | `dead-bug-1.webp`, `dead-bug-2.webp` | ✅ |
 | Halbkniender Press (`half-kneeling-press`) | `half-kneeling-press-1.webp`, `half-kneeling-press-2.webp` | ✅ |
 | Around the World (`around-the-world`) | `around-the-world-1.webp`, `around-the-world-2.webp` | ✅ |
-| **Gesamt: 29 Übungen** | **61 Bilder** | **61 von 61 erledigt** |
+| **Gesamt: 29 Übungen** | **62 Bilder** | **62 von 62 erledigt** |
 
 ---
 

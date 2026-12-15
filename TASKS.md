@@ -19,7 +19,7 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 
 ## In Arbeit
 
-- (nichts)
+- [ ] T12 · Codex · Beidhändige Startposition vor den vier bisherigen Get-up-Bildern ergänzen
 
 ## Erledigt
 
