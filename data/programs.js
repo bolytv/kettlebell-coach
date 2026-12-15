@@ -122,7 +122,7 @@ export const PROGRAMS = [
     weeks: 4,
     perWeek: 3,
     description:
-      'Kurze, intensive Einheiten für Ausdauer und Fettverbrennung: Swing-EMOMs, Tabata und Zirkeltraining. Wähle eine Kettlebell, mit der die Technik auch müde sauber bleibt.',
+      'Kurze, intensive Einheiten für Ausdauer und Kraftausdauer: Swing-EMOMs, Tabata-Intervalle und Zirkeltraining. Für den Fettabbau zählen vor allem Regelmäßigkeit und Ernährung. Wähle eine Kettlebell, mit der die Technik auch müde sauber bleibt.',
     workouts: [
       {
         id: 'a',
