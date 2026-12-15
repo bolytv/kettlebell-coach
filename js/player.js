@@ -23,7 +23,7 @@ export function startWorkout({ program, workout, onExit }) {
     startedAt: Date.now(),
     endAt: 0, pausedLeft: 0, paused: false,
     done: {}, // stepIndex → geschaffte Wdh.
-    weights: {}, // exId → gewählte Glocke (überschreibt)
+    weights: {}, // exId → gewählte Kettlebell (überschreibt)
     tick: null,
     spokenTips: new Set(),
     lastSpoken10: false,
@@ -84,7 +84,7 @@ function weightTxt(s, force = false) {
   if (!w || EX[s.ex].load === 'none') return '';
   if (!force && w === W.lastWeight) return '';
   W.lastWeight = w;
-  if (s.light && bells().length > 1 && w === bells()[0]) return 'mit der leichten Glocke';
+  if (s.light && bells().length > 1 && w === bells()[0]) return 'mit der leichten Kettlebell';
   return coach.weightPhrase(w);
 }
 

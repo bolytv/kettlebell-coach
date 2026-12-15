@@ -28,7 +28,7 @@ export const EXERCISES = [
       'Hüfte nach hinten schieben (Hüftbeuge), Knie nur leicht beugen, Rücken bleibt gerade.',
       'Griff mit beiden Händen, Schultern weg von den Ohren, Lat anspannen.',
       'In den Boden drücken und die Hüfte nach vorne bringen, bis du aufrecht stehst.',
-      'Kontrolliert auf demselben Weg zurück, die Glocke berührt leise den Boden.',
+      'Kontrolliert auf demselben Weg zurück, die Kettlebell berührt leise den Boden.',
     ],
     cues: [
       'Hüfte nach hinten, nicht runter.',
@@ -63,13 +63,13 @@ export const EXERCISES = [
     cues: [
       'Setz dich zwischen deine Fersen.',
       'Knie nach außen, Richtung kleiner Zeh.',
-      'Glocke dicht am Körper.',
+      'Kettlebell dicht am Körper.',
       'Fersen bleiben am Boden.',
     ],
     mistakes: [
       'Fersen heben ab.',
       'Knie fallen nach innen.',
-      'Oberkörper kippt stark nach vorne, Glocke entfernt sich vom Körper.',
+      'Oberkörper kippt stark nach vorne, Kettlebell entfernt sich vom Körper.',
     ],
   },
   {
@@ -84,22 +84,22 @@ export const EXERCISES = [
     muscles: 'Gesäß, hintere Oberschenkel, Rumpf, Ausdauer',
     poses: ['swing_hike', 'swing_top'],
     steps: [
-      'Glocke steht ca. 30 cm vor dir. Hüftbeuge, mit beiden Händen greifen, Glocke zu dir kippen.',
-      'Glocke kräftig zwischen den Beinen nach hinten „hiken“ – Unterarme an die Innenseite der Oberschenkel.',
-      'Explosiv die Hüfte strecken: Po und Bauch anspannen, die Glocke schwebt auf Brusthöhe.',
-      'Die Glocke fallen lassen und erst spät in die Hüftbeuge gehen, wenn die Arme die Hüfte berühren.',
-      'Zum Beenden: hinten ausschwingen lassen und die Glocke kontrolliert vor dir abstellen.',
+      'Kettlebell steht ca. 30 cm vor dir. Hüftbeuge, mit beiden Händen greifen, Kettlebell zu dir kippen.',
+      'Kettlebell kräftig zwischen den Beinen nach hinten „hiken“ – Unterarme an die Innenseite der Oberschenkel.',
+      'Explosiv die Hüfte strecken: Po und Bauch anspannen, die Kettlebell schwebt auf Brusthöhe.',
+      'Die Kettlebell fallen lassen und erst spät in die Hüftbeuge gehen, wenn die Arme die Hüfte berühren.',
+      'Zum Beenden: hinten ausschwingen lassen und die Kettlebell kontrolliert vor dir abstellen.',
     ],
     cues: [
       'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.',
       'Oben stehst du wie ein Brett: Po fest, Bauch fest.',
       'Hüfte zuschnappen wie eine Tür.',
-      'Ausatmen, wenn die Glocke oben ist.',
+      'Ausatmen, wenn die Kettlebell oben ist.',
       'Erst die Arme an der Hüfte, dann die Hüftbeuge.',
     ],
     mistakes: [
       'Hocken statt Hüftbeuge (Knie gehen zu weit nach vorne).',
-      'Glocke mit den Armen/Schultern nach oben heben.',
+      'Kettlebell mit den Armen/Schultern nach oben heben.',
       'Oben nach hinten lehnen.',
       'Runder Rücken unten.',
     ],
@@ -117,9 +117,9 @@ export const EXERCISES = [
     poses: ['swing_hike', 'swing_top'],
     steps: [
       'Wie der beidarmige Swing, aber mit einer Hand am Griff.',
-      'Die Schulter bleibt „gepackt“ – nicht von der Glocke nach vorne ziehen lassen.',
+      'Die Schulter bleibt „gepackt“ – nicht von der Kettlebell nach vorne ziehen lassen.',
       'Der freie Arm schwingt locker mit oder bleibt seitlich.',
-      'Oberkörper bleibt frontal, nicht zur Glocke verdrehen.',
+      'Oberkörper bleibt frontal, nicht zur Kettlebell verdrehen.',
     ],
     cues: [
       'Schulter weg vom Ohr.',
@@ -127,7 +127,7 @@ export const EXERCISES = [
       'Brust zeigt nach vorne.',
     ],
     mistakes: [
-      'Oberkörper dreht sich mit der Glocke.',
+      'Oberkörper dreht sich mit der Kettlebell.',
       'Schulter wird nach vorne gezogen.',
     ],
   },
@@ -144,17 +144,17 @@ export const EXERCISES = [
     poses: ['swing_hike', 'rack_stand'],
     steps: [
       'Start wie beim einarmigen Swing: Hike zwischen die Beine.',
-      'Hüfte explosiv strecken, die Glocke bleibt nah am Körper („Reißverschluss hochziehen“).',
-      'Die Hand gleitet in den Griff, die Glocke legt sich weich auf den Unterarm.',
-      'Rack-Position: Ellbogen am Rumpf, Handgelenk gerade, Glocke zwischen Unterarm und Brust.',
+      'Hüfte explosiv strecken, die Kettlebell bleibt nah am Körper („Reißverschluss hochziehen“).',
+      'Die Hand gleitet in den Griff, die Kettlebell legt sich weich auf den Unterarm.',
+      'Rack-Position: Ellbogen am Rumpf, Handgelenk gerade, Kettlebell zwischen Unterarm und Brust.',
     ],
     cues: [
       'Nah am Körper – Reißverschluss zuziehen.',
-      'Glocke landet weich, nicht auf den Unterarm knallen lassen.',
+      'Kettlebell landet weich, nicht auf den Unterarm knallen lassen.',
       'Handgelenk gerade.',
     ],
     mistakes: [
-      'Glocke schwingt in weitem Bogen und schlägt auf den Unterarm.',
+      'Kettlebell schwingt in weitem Bogen und schlägt auf den Unterarm.',
       'Handgelenk knickt ab.',
       'Mit dem Bizeps ziehen statt mit der Hüfte.',
     ],
@@ -170,8 +170,8 @@ export const EXERCISES = [
     poses: ['rack_stand', 'overhead_stand'],
     steps: [
       'Aus der Rack-Position starten, ganzen Körper anspannen (Po, Bauch, Faust).',
-      'Glocke nach oben drücken, der Unterarm bleibt senkrecht.',
-      'Oben: Arm gestreckt neben dem Ohr, Bizeps am Ohr, Glocke über der Schulter.',
+      'Kettlebell nach oben drücken, der Unterarm bleibt senkrecht.',
+      'Oben: Arm gestreckt neben dem Ohr, Bizeps am Ohr, Kettlebell über der Schulter.',
       'Kontrolliert zurück in die Rack-Position ziehen.',
     ],
     cues: [
@@ -182,7 +182,7 @@ export const EXERCISES = [
     mistakes: [
       'Oberkörper lehnt sich nach hinten.',
       'Ellbogen geht zu früh nach außen.',
-      'Glocke landet oben vor dem Kopf statt über der Schulter.',
+      'Kettlebell landet oben vor dem Kopf statt über der Schulter.',
     ],
   },
   {
@@ -198,7 +198,7 @@ export const EXERCISES = [
     steps: [
       'Rack-Position, Füße hüftbreit.',
       'Kurzer, schneller Dip: Knie leicht beugen, Oberkörper bleibt senkrecht.',
-      'Explosiv die Beine strecken und den Schwung nutzen, um die Glocke nach oben zu drücken.',
+      'Explosiv die Beine strecken und den Schwung nutzen, um die Kettlebell nach oben zu drücken.',
       'Oben fixieren, kontrolliert zurück in die Rack-Position.',
     ],
     cues: [
@@ -223,14 +223,14 @@ export const EXERCISES = [
     muscles: 'Oberschenkel, Gesäß, Rumpf (Anti-Seitneigung)',
     poses: ['rack_stand', 'front_squat_bottom'],
     steps: [
-      'Glocke in die Rack-Position umsetzen.',
+      'Kettlebell in die Rack-Position umsetzen.',
       'Aufrecht nach unten setzen wie beim Goblet Squat.',
-      'Der Rumpf bleibt gerade – nicht zur Glockenseite kippen.',
+      'Der Rumpf bleibt gerade – nicht zur Kettlebell-Seite kippen.',
       'Kraftvoll nach oben drücken.',
     ],
     cues: [
       'Ellbogen bleibt am Körper.',
-      'Gerade bleiben – die Glocke will dich zur Seite ziehen.',
+      'Gerade bleiben – die Kettlebell will dich zur Seite ziehen.',
       'Knie nach außen.',
     ],
     mistakes: [
@@ -250,7 +250,7 @@ export const EXERCISES = [
     poses: ['row_down', 'row_up'],
     steps: [
       'Schrittstellung, freie Hand auf dem vorderen Oberschenkel abstützen.',
-      'Oberkörper gerade nach vorne geneigt, Glocke hängt unter der Schulter.',
+      'Oberkörper gerade nach vorne geneigt, Kettlebell hängt unter der Schulter.',
       'Ellbogen Richtung Hüfte ziehen, Schulterblatt nach hinten-unten.',
       'Langsam ablassen, bis der Arm gestreckt ist.',
     ],
@@ -276,7 +276,7 @@ export const EXERCISES = [
     muscles: 'Ganzkörper, Schulterstabilität, Rumpf',
     poses: ['getup_lying', 'getup_sit', 'getup_kneel', 'overhead_stand'],
     steps: [
-      'Auf dem Rücken liegen, Glocke mit gestrecktem Arm über der Schulter. Bein auf der Glockenseite aufstellen, anderer Arm und Bein im 45°-Winkel abgelegt.',
+      'Auf dem Rücken liegen, Kettlebell mit gestrecktem Arm über der Schulter. Bein auf der Kettlebell-Seite aufstellen, anderer Arm und Bein im 45°-Winkel abgelegt.',
       'Über den Ellbogen hochrollen, dann auf die Hand drücken (Sitz).',
       'Hüfte anheben (Brücke), das gestreckte Bein nach hinten unter den Körper fädeln, Knie absetzen.',
       'Oberkörper aufrichten in den Halbkniestand.',
@@ -284,14 +284,14 @@ export const EXERCISES = [
     ],
     cues: [
       'Langsam – jeder Schritt ist eine eigene Position.',
-      'Blick zur Glocke, solange du nicht stehst.',
+      'Blick zur Kettlebell, solange du nicht stehst.',
       'Arm bleibt immer senkrecht und gestreckt.',
       'Schulter gepackt, Handgelenk gerade.',
     ],
     mistakes: [
       'Zu schnell, mit Schwung.',
       'Arm wird gebeugt oder kippt aus der Senkrechten.',
-      'Zu schwer starten – erst mit Schuh oder ganz leichter Glocke üben.',
+      'Zu schwer starten – erst mit Schuh oder ganz leichter Kettlebell üben.',
     ],
   },
   {
@@ -308,8 +308,8 @@ export const EXERCISES = [
     steps: [
       'Voraussetzung: sicherer einarmiger Swing, Clean und Press.',
       'Hike zwischen die Beine, explosive Hüftstreckung.',
-      'Die Glocke nah am Körper nach oben führen, oben die Hand „durchstoßen“, damit die Glocke weich auf dem Unterarm landet.',
-      'Oben kurz fixieren, dann die Glocke fallen lassen und wieder in den Hike.',
+      'Die Kettlebell nah am Körper nach oben führen, oben die Hand „durchstoßen“, damit die Kettlebell weich auf dem Unterarm landet.',
+      'Oben kurz fixieren, dann die Kettlebell fallen lassen und wieder in den Hike.',
     ],
     cues: [
       'Hüfte, nicht Schulter.',
@@ -317,7 +317,7 @@ export const EXERCISES = [
       'Kurz oben stabil stehen.',
     ],
     mistakes: [
-      'Glocke knallt auf den Unterarm.',
+      'Kettlebell knallt auf den Unterarm.',
       'Arm zieht in weitem Bogen nach oben.',
     ],
   },
@@ -333,7 +333,7 @@ export const EXERCISES = [
     muscles: 'Schultermobilität, oberer Rücken, Rumpf',
     poses: ['halo_front', 'halo_back'],
     steps: [
-      'Glocke an den Hörnern umgedreht (Boden nach oben) vor der Brust halten.',
+      'Kettlebell an den Hörnern umgedreht (Boden nach oben) vor der Brust halten.',
       'In einem engen Kreis um den Kopf führen: an einem Ohr vorbei, hinter den Kopf, am anderen Ohr vorbei zurück.',
       'Richtung regelmäßig wechseln.',
     ],
@@ -344,7 +344,7 @@ export const EXERCISES = [
     ],
     mistakes: [
       'Hohlkreuz, Rippen nach vorne.',
-      'Kopf weicht der Glocke aus statt still zu bleiben.',
+      'Kopf weicht der Kettlebell aus statt still zu bleiben.',
     ],
   },
   {
@@ -357,13 +357,13 @@ export const EXERCISES = [
     muscles: 'Seitlicher Rumpf, Griff, Schultern',
     poses: ['carry_stand', 'carry_walk'],
     steps: [
-      'Glocke wie einen Koffer seitlich neben dem Körper halten.',
+      'Kettlebell wie einen Koffer seitlich neben dem Körper halten.',
       'Aufrecht und langsam gehen, Schultern gerade.',
       'Nach der Zeit wechseln.',
     ],
     cues: [
       'Groß werden, als würde dich jemand am Kopf nach oben ziehen.',
-      'Nicht zur Glocke kippen.',
+      'Nicht zur Kettlebell kippen.',
       'Kleine, ruhige Schritte.',
     ],
     mistakes: [
@@ -383,7 +383,7 @@ export const EXERCISES = [
     muscles: 'Oberschenkel, Gesäß, Gleichgewicht',
     poses: ['goblet_top', 'lunge_bottom'],
     steps: [
-      'Glocke im Goblet-Griff vor der Brust.',
+      'Kettlebell im Goblet-Griff vor der Brust.',
       'Mit einem Bein großen Schritt nach hinten, hinteres Knie sinkt kontrolliert Richtung Boden.',
       'Vorderes Knie bleibt über dem Fuß, Oberkörper aufrecht.',
       'Über die vordere Ferse zurück in den Stand drücken.',
@@ -408,7 +408,7 @@ export const EXERCISES = [
     muscles: 'Hintere Oberschenkel, Gesäß, Gleichgewicht',
     poses: ['carry_stand', 'sld_bottom'],
     steps: [
-      'Glocke in der Hand gegenüber dem Standbein (Anfänger: gleiche Seite ist auch ok).',
+      'Kettlebell in der Hand gegenüber dem Standbein (Anfänger: gleiche Seite ist auch ok).',
       'Hüftbeuge auf einem Bein, das freie Bein streckt sich nach hinten.',
       'Hüfte bleibt waagerecht, nicht aufdrehen.',
       'Über die Hüftstreckung zurück in den Stand.',
@@ -433,8 +433,8 @@ export const EXERCISES = [
     muscles: 'Brust, Trizeps, Schultern',
     poses: ['floor_down', 'floor_up'],
     steps: [
-      'Auf dem Rücken liegen, Knie aufgestellt. Glocke in der Hand, Oberarm liegt im 45°-Winkel am Boden.',
-      'Glocke senkrecht nach oben drücken, bis der Arm gestreckt ist.',
+      'Auf dem Rücken liegen, Knie aufgestellt. Kettlebell in der Hand, Oberarm liegt im 45°-Winkel am Boden.',
+      'Kettlebell senkrecht nach oben drücken, bis der Arm gestreckt ist.',
       'Kontrolliert absenken, bis der Ellbogen den Boden berührt.',
     ],
     cues: [
@@ -444,7 +444,7 @@ export const EXERCISES = [
     ],
     mistakes: [
       'Ellbogen zu weit vom Körper (90°).',
-      'Glocke kippt das Handgelenk nach hinten.',
+      'Kettlebell kippt das Handgelenk nach hinten.',
     ],
   },
   {
@@ -458,15 +458,15 @@ export const EXERCISES = [
     muscles: 'Hüftmobilität, seitlicher Rumpf, Schulterstabilität',
     poses: ['overhead_stand', 'windmill_bottom'],
     steps: [
-      'Glocke über Kopf, Füße etwas breiter als hüftbreit, beide Fußspitzen zeigen 45° von der Glocke weg.',
-      'Hüfte zur Glockenseite schieben, Blick zur Glocke.',
+      'Kettlebell über Kopf, Füße etwas breiter als hüftbreit, beide Fußspitzen zeigen 45° von der Kettlebell weg.',
+      'Hüfte zur Kettlebell-Seite schieben, Blick zur Kettlebell.',
       'Oberkörper seitlich nach unten neigen, freie Hand gleitet am Bein entlang Richtung Boden.',
       'Langsam über die Hüfte wieder aufrichten.',
     ],
     cues: [
       'Arm bleibt senkrecht.',
       'Hüfte schieben, nicht nur beugen.',
-      'Blick zur Glocke.',
+      'Blick zur Kettlebell.',
     ],
     mistakes: [
       'Arm kippt aus der Senkrechten.',
@@ -486,8 +486,8 @@ export const EXERCISES = [
     poses: ['swing_hike', 'highpull_top'],
     steps: [
       'Start wie beim einarmigen Swing.',
-      'Am oberen Punkt den Ellbogen nach hinten-oben ziehen, Glocke auf Brusthöhe nah am Körper.',
-      'Arm wieder ausstrecken und die Glocke in den nächsten Swing fallen lassen.',
+      'Am oberen Punkt den Ellbogen nach hinten-oben ziehen, Kettlebell auf Brusthöhe nah am Körper.',
+      'Arm wieder ausstrecken und die Kettlebell in den nächsten Swing fallen lassen.',
     ],
     cues: [
       'Hüfte zuerst, dann ziehen.',
@@ -510,9 +510,9 @@ export const EXERCISES = [
     muscles: 'Beine, Schultern, Ausdauer',
     poses: ['front_squat_bottom', 'overhead_stand'],
     steps: [
-      'Glocke in der Rack-Position, tiefe Kniebeuge.',
-      'Kraftvoll aufstehen und den Schwung direkt nutzen, um die Glocke über Kopf zu drücken.',
-      'Glocke zurück in die Rack-Position und direkt in die nächste Kniebeuge.',
+      'Kettlebell in der Rack-Position, tiefe Kniebeuge.',
+      'Kraftvoll aufstehen und den Schwung direkt nutzen, um die Kettlebell über Kopf zu drücken.',
+      'Kettlebell zurück in die Rack-Position und direkt in die nächste Kniebeuge.',
     ],
     cues: [
       'Eine fließende Bewegung.',
@@ -534,9 +534,9 @@ export const EXERCISES = [
     muscles: 'Schulterstabilität, Brustwirbelsäule',
     poses: ['floor_up', 'armbar_roll'],
     steps: [
-      'Auf dem Rücken liegen, Glocke mit gestrecktem Arm über der Schulter.',
-      'Das Bein auf der Glockenseite aufstellen und über das andere Bein auf die Seite rollen.',
-      'Arm bleibt senkrecht, Blick zur Glocke, in der Position ruhig atmen.',
+      'Auf dem Rücken liegen, Kettlebell mit gestrecktem Arm über der Schulter.',
+      'Das Bein auf der Kettlebell-Seite aufstellen und über das andere Bein auf die Seite rollen.',
+      'Arm bleibt senkrecht, Blick zur Kettlebell, in der Position ruhig atmen.',
       'Langsam zurückrollen.',
     ],
     cues: [
@@ -597,6 +597,173 @@ export const EXERCISES = [
     ],
     cues: ['Po fest – dann spürst du die Dehnung vorne.', 'Kein Hohlkreuz.'],
     mistakes: ['Hohlkreuz statt Hüftstreckung.'],
+  },
+  {
+    id: 'glute-bridge',
+    name: 'Hüftbrücke',
+    en: 'Kettlebell Glute Bridge',
+    spokenPlural: 'Hüftbrücken',
+    cat: 'kraft',
+    load: 'medium',
+    unilateral: false,
+    muscles: 'Gesäß, hintere Oberschenkel, hintere Kette',
+    poses: ['glute_bridge_down', 'glute_bridge_up'],
+    steps: [
+      'Auf den Rücken legen, Knie aufstellen, Füße hüftbreit und flach am Boden.',
+      'Die Kettlebell mit beiden Händen auf der Hüfte festhalten.',
+      'Über die Fersen drücken und die Hüfte heben, bis Knie, Hüfte und Schultern eine Linie bilden.',
+      'Oben kurz halten und den Po fest anspannen.',
+      'Langsam absenken, bis der Po den Boden fast berührt.',
+    ],
+    cues: [
+      'Drück dich über die Fersen hoch.',
+      'Oben Po fest, Rippen unten.',
+      'Knie zeigen nach vorne, nicht nach innen.',
+    ],
+    mistakes: [
+      'Oben ins Hohlkreuz überstrecken statt die Hüfte zu strecken.',
+      'Knie fallen nach innen.',
+      'Zu schnell ablassen.',
+    ],
+  },
+  {
+    id: 'lateral-lunge',
+    name: 'Seitlicher Ausfallschritt',
+    en: 'Kettlebell Lateral Lunge',
+    spokenPlural: 'Ausfallschritte',
+    cat: 'kraft',
+    load: 'medium',
+    unilateral: true,
+    muscles: 'Oberschenkel, Gesäß, Adduktoren, Hüftmobilität',
+    poses: ['lateral_stand', 'lateral_bottom'],
+    steps: [
+      'Kettlebell im Goblet-Griff vor der Brust, Füße hüftbreit.',
+      'Einen großen Schritt zur Seite machen, beide Fußspitzen zeigen nach vorne.',
+      'Hüfte nach hinten schieben und auf das Schrittbein setzen, das andere Bein bleibt gestreckt.',
+      'Das Knie zeigt in Richtung Fußspitze, die Ferse bleibt am Boden.',
+      'Kräftig abdrücken und zurück in den Stand. Erst alle Wiederholungen auf einer Seite, dann wechseln.',
+    ],
+    cues: [
+      'Hüfte nach hinten, wie beim Hinsetzen.',
+      'Brust bleibt stolz.',
+      'Das andere Bein bleibt lang.',
+    ],
+    mistakes: [
+      'Knie schiebt sich weit über die Fußspitze.',
+      'Ferse hebt ab.',
+      'Runder Rücken, die Kettlebell zieht nach vorne.',
+    ],
+  },
+  {
+    id: 'russian-twist',
+    name: 'Russian Twist',
+    en: 'Kettlebell Russian Twist',
+    spoken: 'Rassien Twist',
+    spokenPlural: 'Rassien Twists',
+    cat: 'core',
+    load: 'light',
+    unilateral: false,
+    muscles: 'Seitliche und gerade Bauchmuskeln, Rumpfrotation',
+    poses: ['twist_center', 'twist_side'],
+    steps: [
+      'Auf den Boden setzen, Knie gebeugt, Füße bleiben am Boden.',
+      'Kettlebell an den Hörnern vor der Brust halten.',
+      'Oberkörper mit geradem Rücken leicht nach hinten lehnen, bis der Bauch arbeitet.',
+      'Oberkörper zur Seite drehen und die Kettlebell neben die Hüfte führen.',
+      'Über die Mitte zur anderen Seite drehen. Ruhig und kontrolliert.',
+    ],
+    cues: [
+      'Die Brust dreht mit, nicht nur die Arme.',
+      'Rücken lang, nicht rund werden.',
+      'Ruhig weiteratmen.',
+    ],
+    mistakes: [
+      'Runder Rücken.',
+      'Nur die Arme bewegen.',
+      'Zu schnell und mit Schwung.',
+    ],
+  },
+  {
+    id: 'dead-bug',
+    name: 'Dead Bug',
+    en: 'Kettlebell Dead Bug',
+    spoken: 'Dedd Bagg',
+    spokenPlural: 'Dedd Baggs',
+    cat: 'core',
+    load: 'light',
+    unilateral: true,
+    muscles: 'Tiefe Bauchmuskeln, Rumpfstabilität',
+    poses: ['deadbug_table', 'deadbug_reach'],
+    steps: [
+      'Auf den Rücken legen, die Kettlebell mit beiden Händen über der Brust hochhalten, Arme gestreckt.',
+      'Beine anheben, Knie über der Hüfte und im rechten Winkel gebeugt.',
+      'Den unteren Rücken sanft in den Boden drücken.',
+      'Ein Bein langsam gestreckt absenken, bis die Ferse knapp über dem Boden ist.',
+      'Zurückholen und mit dem anderen Bein wiederholen.',
+    ],
+    cues: [
+      'Unterer Rücken bleibt am Boden.',
+      'Langsam ausatmen, wenn das Bein nach unten geht.',
+      'Arme bleiben senkrecht.',
+    ],
+    mistakes: [
+      'Hohlkreuz, der untere Rücken hebt ab.',
+      'Bein zu schnell oder zu tief absenken.',
+    ],
+  },
+  {
+    id: 'half-kneeling-press',
+    name: 'Halbkniender Press',
+    en: 'Half-Kneeling Kettlebell Press',
+    cat: 'kraft',
+    load: 'light',
+    unilateral: true,
+    muscles: 'Schultern, Trizeps, Rumpf, Gesäß',
+    poses: ['hk_rack', 'hk_overhead'],
+    steps: [
+      'Halbkniestand: Das Knie auf der Seite der Kettlebell liegt am Boden, direkt unter der Hüfte.',
+      'Der andere Fuß steht vorne, das Knie ist im rechten Winkel gebeugt.',
+      'Kettlebell in der Rack-Position, Po des knienden Beins anspannen.',
+      'Kettlebell senkrecht nach oben drücken, bis der Arm gestreckt ist und der Bizeps am Ohr liegt.',
+      'Kontrolliert zurück in die Rack-Position.',
+    ],
+    cues: [
+      'Po fest, Rippen unten.',
+      'Unterarm bleibt senkrecht.',
+      'Oberkörper bleibt aufrecht.',
+    ],
+    mistakes: [
+      'Hohlkreuz beim Drücken.',
+      'Oberkörper kippt zur Seite.',
+      'Kettlebell landet oben vor dem Kopf.',
+    ],
+  },
+  {
+    id: 'around-the-world',
+    name: 'Around the World',
+    en: 'Kettlebell Around the World',
+    spoken: 'Araund se Wörld',
+    spokenPlural: 'Runden',
+    cat: 'mobil',
+    load: 'light',
+    unilateral: false,
+    muscles: 'Rumpf, Griff, Schultern',
+    poses: ['atw_front', 'atw_back'],
+    steps: [
+      'Aufrecht stehen, Füße hüftbreit, die Kettlebell vor der Hüfte in einer Hand.',
+      'Die Kettlebell um den Körper führen und hinter dem Rücken an die andere Hand übergeben.',
+      'Vorne wieder übergeben und weiter im Kreis.',
+      'Nach der Hälfte der Zeit die Richtung wechseln.',
+    ],
+    cues: [
+      'Hüfte bleibt still, nur die Arme bewegen sich.',
+      'Bauch fest, aufrecht stehen.',
+      'Übergabe ruhig und sicher.',
+    ],
+    mistakes: [
+      'Die Hüfte schwingt mit.',
+      'Zu schnell, die Kettlebell rutscht bei der Übergabe.',
+    ],
   },
 ];
 

@@ -5,7 +5,7 @@ const line = (a, b, cls = '') =>
   a && b ? `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` : '';
 
 function kettlebell([x, y]) {
-  // Körper der Glocke + Griff darüber
+  // Körper der Kettlebell + Griff darüber
   return `<g class="kb">
     <path class="kb-handle" d="M ${x - 7} ${y - 6} L ${x - 7} ${y - 14} Q ${x} ${y - 21} ${x + 7} ${y - 14} L ${x + 7} ${y - 6}"/>
     <circle cx="${x}" cy="${y + 1}" r="10.5"/>

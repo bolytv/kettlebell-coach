@@ -1,7 +1,7 @@
 # Übungsbilder mit ChatGPT erzeugen – Anleitung & fertige Prompts
 
 Mit dieser Anleitung erzeugst du in ChatGPT (Bildgenerierung) einheitliche Illustrationen für alle
-23 Übungen der App – insgesamt **49 Bilder**. Jede Übung braucht pro Position aus `poses` in
+29 Übungen der App – insgesamt **61 Bilder**. Jede Übung braucht pro Position aus `poses` in
 `data/exercises.js` genau ein Bild, in genau der Reihenfolge, in der sie hier aufgeführt sind.
 
 ---
@@ -100,6 +100,8 @@ First, create a reference image: the character standing upright and relaxed, fac
 
 Jeder Prompt beginnt mit „Same character and style.“ – das hält die Serie einheitlich.
 Wenn ChatGPT trotzdem abweicht, siehe Schritt 5 oben.
+Bei den sechs neuen Übungen (ab Hüftbrücke) steht über dem Prompt direkt der Zieldateiname als WebP
+(`img/exercises/<id>-<n>.webp`, 800 × 800 px, Hintergrund #F0F0F0, Details in `AGENTS.md`).
 
 ---
 
@@ -122,7 +124,7 @@ Same character and style. Side view, facing right. Kettlebell deadlift, bottom p
 
 ### Goblet Squat – `goblet-squat`
 
-**Technik:** Glocke an den Hörnern dicht vor der Brust, Ellbogen zeigen nach unten.
+**Technik:** Kettlebell an den Hörnern dicht vor der Brust, Ellbogen zeigen nach unten.
 Unten Oberkörper aufrecht, Fersen am Boden, Knie über den Fußspitzen.
 
 `goblet-squat-1.png`
@@ -140,8 +142,8 @@ Same character and style. Side view, facing right. Goblet squat, bottom position
 ### Kettlebell Swing (beidarmig) – `swing`
 
 **Technik:** Hüftdominant. Im Hike Hüfte weit hinten, Schienbeine fast senkrecht, Unterarme an den
-Oberschenkel-Innenseiten, Glocke hoch zwischen/hinter den Beinen. Oben „Brett“: Hüfte voll
-gestreckt, Arme gerade, Glocke schwebt auf Brusthöhe.
+Oberschenkel-Innenseiten, Kettlebell hoch zwischen/hinter den Beinen. Oben „Brett“: Hüfte voll
+gestreckt, Arme gerade, Kettlebell schwebt auf Brusthöhe.
 
 `swing-1.png`
 ```text
@@ -158,7 +160,7 @@ Same character and style. Side view, facing right. Two-hand kettlebell swing, to
 ### Einarmiger Swing – `one-arm-swing`
 
 **Technik:** Wie der beidarmige Swing, aber eine Hand. Schulter bleibt gepackt, Oberkörper frontal
-(nicht zur Glocke verdrehen); der freie Arm schwingt locker mit.
+(nicht zur Kettlebell verdrehen); der freie Arm schwingt locker mit.
 
 `one-arm-swing-1.png`
 ```text
@@ -174,7 +176,7 @@ Same character and style. Side view, facing right. One-arm kettlebell swing, top
 
 ### Clean (Umsetzen) – `clean`
 
-**Technik:** Start im Hike. Ziel ist die **Rack-Position**: Glocke liegt auf der Außenseite des
+**Technik:** Start im Hike. Ziel ist die **Rack-Position**: Kettlebell liegt auf der Außenseite des
 Unterarms, zwischen Unterarm und Brust, Ellbogen am Rumpf, Handgelenk gerade.
 
 `clean-1.png`
@@ -192,7 +194,7 @@ Same character and style. Side view, facing right. Kettlebell clean, finish in t
 ### Überkopfdrücken – `press`
 
 **Technik:** Aus der Rack-Position; Unterarm bleibt beim Drücken senkrecht. Oben **Lockout**:
-Arm senkrecht, Bizeps am Ohr, Glocke liegt auf der Unterarm-Rückseite, kein Hohlkreuz.
+Arm senkrecht, Bizeps am Ohr, Kettlebell liegt auf der Unterarm-Rückseite, kein Hohlkreuz.
 
 `press-1.png`
 ```text
@@ -209,7 +211,7 @@ Same character and style. Side view, facing right. Kettlebell overhead press, lo
 ### Push Press – `push-press`
 
 **Technik:** Rack-Position → kurzer, senkrechter Dip (nur Knie, Oberkörper bleibt aufrecht,
-Fersen am Boden) → Beine strecken explosiv und treiben die Glocke in den Lockout.
+Fersen am Boden) → Beine strecken explosiv und treiben die Kettlebell in den Lockout.
 
 `push-press-1.png`
 ```text
@@ -230,8 +232,8 @@ Same character and style. Side view, facing right. Kettlebell push press, overhe
 
 ### Front Squat (Rack) – `front-squat`
 
-**Technik:** Glocke einarmig in der Rack-Position; aufrecht nach unten setzen, Rumpf nicht zur
-Glockenseite kippen, Ellbogen bleibt am Körper.
+**Technik:** Kettlebell einarmig in der Rack-Position; aufrecht nach unten setzen, Rumpf nicht zur
+Kettlebell-Seite kippen, Ellbogen bleibt am Körper.
 
 `front-squat-1.png`
 ```text
@@ -264,8 +266,8 @@ Same character and style. Side view, facing right. Single-arm kettlebell bent-ov
 
 ### Turkish Get-up – `getup`
 
-**Technik:** Der Arm mit der Glocke bleibt in **allen** Phasen senkrecht und gestreckt,
-Handgelenk gerade, Schulter gepackt, Blick zur Glocke, bis man steht. 4 Bilder = 4 Phasen.
+**Technik:** Der Arm mit der Kettlebell bleibt in **allen** Phasen senkrecht und gestreckt,
+Handgelenk gerade, Schulter gepackt, Blick zur Kettlebell, bis man steht. 4 Bilder = 4 Phasen.
 Für die Bodenphasen ist eine leicht erhöhte Seitenansicht erlaubt, damit man den Körper gut sieht.
 
 `getup-1.png`
@@ -292,7 +294,7 @@ Same character and style. Side view, facing right. Turkish get-up, phase 4 – s
 
 ### Snatch (Reißen) – `snatch`
 
-**Technik:** Hike → explosive Hüftstreckung → Glocke nah am Körper nach oben, oben „durchstoßen“,
+**Technik:** Hike → explosive Hüftstreckung → Kettlebell nah am Körper nach oben, oben „durchstoßen“,
 sodass sie weich auf dem Unterarm landet. Ziel ist derselbe Lockout wie beim Press.
 
 `snatch-1.png`
@@ -309,7 +311,7 @@ Same character and style. Side view, facing right. Kettlebell snatch, overhead l
 
 ### Halo – `halo`
 
-**Technik:** Glocke umgedreht (Boden nach oben) an den Hörnern, enger Kreis um den Kopf,
+**Technik:** Kettlebell umgedreht (Boden nach oben) an den Hörnern, enger Kreis um den Kopf,
 Bauch fest, Rippen unten. Ansicht leicht schräg von vorne, damit man den Kreis um den Kopf sieht.
 
 `halo-1.png`
@@ -326,8 +328,8 @@ Same character and style. Three-quarter front view (character turned about 30 de
 
 ### Koffertragen – `suitcase-carry`
 
-**Technik:** Glocke wie ein Koffer seitlich, Arm gestreckt. Aufrecht, Schultern waagerecht,
-**nicht** zur Glocke kippen; kleine, ruhige Schritte.
+**Technik:** Kettlebell wie ein Koffer seitlich, Arm gestreckt. Aufrecht, Schultern waagerecht,
+**nicht** zur Kettlebell kippen; kleine, ruhige Schritte.
 
 `suitcase-carry-1.png`
 ```text
@@ -361,7 +363,7 @@ Same character and style. Side view, facing right. Goblet reverse lunge, bottom 
 ### Einbeiniges Kreuzheben – `single-leg-deadlift`
 
 **Technik:** Hüftbeuge auf einem Bein, freies Bein streckt sich nach hinten, Kopf bis Ferse eine
-Linie, Hüfte waagerecht (nicht aufdrehen). Glocke in der Hand gegenüber dem Standbein.
+Linie, Hüfte waagerecht (nicht aufdrehen). Kettlebell in der Hand gegenüber dem Standbein.
 
 `single-leg-deadlift-1.png`
 ```text
@@ -378,7 +380,7 @@ Same character and style. Side view, facing right. Single-leg kettlebell deadlif
 ### Bodendrücken – `floor-press`
 
 **Technik:** Rückenlage, Knie aufgestellt. Oberarm ca. 45° vom Körper am Boden, Unterarm senkrecht,
-Handgelenk gerade. Oben Arm gestreckt, Glocke über der Schulter.
+Handgelenk gerade. Oben Arm gestreckt, Kettlebell über der Schulter.
 
 `floor-press-1.png`
 ```text
@@ -394,8 +396,8 @@ Same character and style. Side view from slightly above, head on the left, body 
 
 ### Windmühle – `windmill`
 
-**Technik:** Glocke über Kopf, Füße ~45° von der Glocke weggedreht, Hüfte zur Glockenseite
-schieben, Arm bleibt senkrecht, Blick zur Glocke. Ansicht leicht schräg von vorne, damit die
+**Technik:** Kettlebell über Kopf, Füße ~45° von der Kettlebell weggedreht, Hüfte zur Kettlebell-Seite
+schieben, Arm bleibt senkrecht, Blick zur Kettlebell. Ansicht leicht schräg von vorne, damit die
 Seitneigung erkennbar ist.
 
 `windmill-1.png`
@@ -413,7 +415,7 @@ Same character and style. Three-quarter front view (character turned about 45 de
 ### High Pull – `high-pull`
 
 **Technik:** Start wie beim einarmigen Swing. Am oberen Punkt den Ellbogen nach hinten-oben ziehen
-(wie beim Bogenspannen), Glocke auf Brusthöhe nah am Körper; Hüfte zuerst, dann ziehen.
+(wie beim Bogenspannen), Kettlebell auf Brusthöhe nah am Körper; Hüfte zuerst, dann ziehen.
 
 `high-pull-1.png`
 ```text
@@ -429,7 +431,7 @@ Same character and style. Side view, facing right. Kettlebell high pull, top pos
 
 ### Thruster – `thruster`
 
-**Technik:** Tiefe Kniebeuge mit Glocke im Rack → aus den Beinen hochdrücken und den Schwung direkt
+**Technik:** Tiefe Kniebeuge mit Kettlebell im Rack → aus den Beinen hochdrücken und den Schwung direkt
 in den Overhead-Lockout übertragen.
 
 `thruster-1.png`
@@ -447,7 +449,7 @@ Same character and style. Side view, facing right. Single kettlebell thruster, f
 ### Arm Bar – `armbar`
 
 **Technik:** Rückenlage mit senkrechtem Arm → aufs Bein der Gegenseite rollen; Arm bleibt
-senkrecht, Schulter gepackt, Blick zur Glocke. Leichte Glocke, viel Kontrolle.
+senkrecht, Schulter gepackt, Blick zur Kettlebell. Leichte Kettlebell, viel Kontrolle.
 
 `armbar-1.png`
 ```text
@@ -514,6 +516,115 @@ Same character and style. Side view, facing right. No kettlebell in this image. 
 
 ---
 
+### Hüftbrücke – `glute-bridge`
+
+**Technik:** Rückenlage, Knie aufgestellt, Füße flach. Kettlebell mit beiden Händen auf der Hüfte.
+Oben bilden Knie, Hüfte und Schultern eine Linie, Gesäß fest, **kein** Hohlkreuz. Bodenübung,
+deshalb leicht von oben wie beim Bodendrücken.
+
+`glute-bridge-1.webp`
+```text
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Kettlebell glute bridge, bottom position: lying on the back, head and shoulders resting on the floor. Both knees bent about 90 degrees, feet flat on the floor hip-width apart, heels about a forearm's length from the buttocks. The kettlebell lies upright on the hip crease (bottom of the bell on the hips), both hands holding the handle by its two sides to keep it steady, elbows bent and resting on the floor beside the torso. Buttocks just above the floor. Neutral spine, ribs down, eyes looking at the ceiling.
+```
+
+`glute-bridge-2.webp`
+```text
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Kettlebell glute bridge, top position: upper back and shoulders on the floor, hips lifted until knees, hips and shoulders form one straight diagonal line. Knees bent about 90 degrees, shins vertical, feet flat hip-width apart, pressing through the heels. Glutes squeezed, ribs down, no arched lower back. The kettlebell rests upright on the hip crease, both hands holding the handle by its two sides, elbows bent. Head resting on the floor, eyes looking at the ceiling.
+```
+
+---
+
+### Seitlicher Ausfallschritt – `lateral-lunge`
+
+**Technik:** Goblet-Griff. Großer Schritt zur Seite, Fußspitzen nach vorne, Hüfte nach hinten auf das
+Schrittbein setzen, das andere Bein bleibt gestreckt, beide Fersen am Boden. Ansicht **von vorne**:
+In der Seitenansicht ginge der Schritt auf die Kamera zu und wäre nicht zu erkennen.
+
+`lateral-lunge-1.webp`
+```text
+Same character and style. Front view (character facing the viewer), an exception to the side view. Kettlebell lateral lunge, standing start: standing tall, feet hip-width apart, toes pointing forward. Kettlebell held in goblet grip: both hands on the horns, bell upright with its body against the chest at sternum height, elbows pointing down and close to the ribs. Neutral spine, braced core, shoulders level, eyes straight ahead.
+```
+
+`lateral-lunge-2.webp`
+```text
+Same character and style. Front view (character facing the viewer), same camera position and scale as the previous image. Kettlebell lateral lunge, bottom position: the left leg has stepped wide out to the character's left side (right side of the image); left knee bent about 90 degrees and tracking over the left toes, left foot flat, hips pushed back and down over the left foot. The right leg stays fully straight, right foot flat on the floor, toes of both feet pointing forward. Torso leaning slightly forward from the hips with a long, neutral back, chest proud. Kettlebell in goblet grip against the chest, elbows down. Eyes straight ahead.
+```
+
+---
+
+### Russian Twist – `russian-twist`
+
+**Technik:** Sitzend, Knie gebeugt, **Füße am Boden** (Einsteigervariante). Oberkörper mit geradem
+Rücken ca. 45° zurückgelehnt, Kettlebell an den Hörnern vor der Brust, Drehung aus dem Oberkörper.
+Ansicht **leicht schräg von vorne**, weil die Drehung zur Seite in der reinen Seitenansicht auf die
+Kamera zu ginge und nicht zu erkennen wäre.
+
+`russian-twist-1.webp`
+```text
+Same character and style. Three-quarter front view (character turned about 30 degrees toward the viewer, body facing right). Kettlebell Russian twist, center position: sitting on the floor, knees bent about 90 degrees, both feet flat on the floor hip-width apart. Torso leaning back about 45 degrees with a long, straight back, chest open, core braced. Both hands hold the kettlebell by the horns, bell upright in front of the chest at sternum height, elbows bent and close to the body. Eyes looking forward over the kettlebell.
+```
+
+`russian-twist-2.webp`
+```text
+Same character and style. Three-quarter front view (character turned about 30 degrees toward the viewer, body facing right), same camera position and scale as the previous image. Kettlebell Russian twist, rotated position: sitting on the floor, knees bent about 90 degrees, both feet flat on the floor and not moving. Torso still leaning back about 45 degrees with a straight back, now rotated to the character's right; shoulders and chest turned toward the right. Both hands hold the kettlebell by the horns beside the right hip, the bell just above the floor and not touching it. Knees stay pointing up, hips stay square. Eyes following the kettlebell.
+```
+
+---
+
+### Dead Bug – `dead-bug`
+
+**Technik:** Rückenlage, Kettlebell mit beiden Händen über der Brust, Arme senkrecht gestreckt.
+Knie über der Hüfte im rechten Winkel. Ein Bein gestreckt absenken, der untere Rücken bleibt am
+Boden. Bodenübung, deshalb leicht von oben.
+
+`dead-bug-1.webp`
+```text
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Kettlebell dead bug, start position: lying on the back, lower back pressed gently into the floor. Both arms straight and vertical above the chest, both hands holding the kettlebell by the horns, bell upside down (bottom of the bell pointing at the ceiling), wrists straight. Both legs lifted in tabletop position: hips bent 90 degrees with the knees directly above the hips, knees bent 90 degrees, shins parallel to the floor. Head resting on the floor, eyes on the kettlebell.
+```
+
+`dead-bug-2.webp`
+```text
+Same character and style. Side view from slightly above, head on the left, body extended to the right. Kettlebell dead bug, leg extended: lying on the back, lower back stays pressed into the floor, no arch. Both arms straight and vertical above the chest, both hands holding the kettlebell by the horns, bell upside down, wrists straight. The left leg stays in tabletop position (knee above the hip, knee bent 90 degrees). The right leg (nearest to the viewer) is extended long and straight, heel hovering a hand's width above the floor. Head resting on the floor, eyes on the kettlebell.
+```
+
+---
+
+### Halbkniender Press – `half-kneeling-press`
+
+**Technik:** Halbkniestand, das Knie auf der Seite der Kettlebell (rechts) liegt am Boden direkt unter
+der Hüfte, der linke Fuß steht vorne, Knie 90°. Gesäß des knienden Beins fest, Rippen unten.
+Rack → Lockout: Arm senkrecht, Bizeps am Ohr.
+
+`half-kneeling-press-1.webp`
+```text
+Same character and style. Side view, facing right. Half-kneeling kettlebell press, rack position: right knee on the floor directly under the right hip, top of the right foot on the floor behind. Left foot flat in front, left knee bent 90 degrees and stacked over the ankle. Torso tall and vertical, glutes squeezed, ribs down, no arched back. Kettlebell in the right-hand rack position: hand through the handle, wrist straight, bell resting on the outside of the forearm against the chest, elbow tucked down close to the ribs. Left hand resting on the hip or relaxed at the side. Eyes straight ahead.
+```
+
+`half-kneeling-press-2.webp`
+```text
+Same character and style. Side view, facing right. Half-kneeling kettlebell press, overhead lockout: right knee on the floor directly under the right hip, top of the right foot on the floor behind; left foot flat in front, left knee bent 90 degrees over the ankle. Torso tall and vertical, glutes squeezed, ribs down, no backward lean. Right arm straight and vertical above the shoulder, biceps next to the ear, wrist straight, kettlebell resting on the back of the forearm. Left hand resting on the hip or relaxed at the side. Eyes straight ahead. Kettlebell fully visible, not cut off at the top.
+```
+
+---
+
+### Around the World – `around-the-world`
+
+**Technik:** Aufrecht stehen, Hüfte bleibt still. Die Kettlebell wird um die Hüfte von Hand zu Hand
+gereicht: vorne und hinter dem Rücken übergeben. Ansicht **leicht schräg von vorne**, damit Vorder-
+und Rückseite der Hüfte und die Übergabe zu erkennen sind.
+
+`around-the-world-1.webp`
+```text
+Same character and style. Three-quarter front view (character turned about 30 degrees toward the viewer, body facing right). Kettlebell around the world, front handover: standing tall, feet hip-width apart, knees soft, hips square and still, core braced. Both arms nearly straight and low; the right hand passes the kettlebell handle to the left hand directly in front of the hips at upper-thigh height, both hands briefly on the handle, bell hanging down. Shoulders down and relaxed, eyes straight ahead.
+```
+
+`around-the-world-2.webp`
+```text
+Same character and style. Three-quarter front view (character turned about 30 degrees toward the viewer, body facing right), same camera position and scale as the previous image. Kettlebell around the world, back handover: standing tall, feet hip-width apart, hips square and still, no leaning. Both arms reach behind the body; the hands meet behind the lower back at hip height and pass the kettlebell handle from the left hand to the right hand. The kettlebell is partly visible behind the right hip. Chest up, shoulders down, eyes straight ahead.
+```
+
+---
+
 ## 4. Checkliste aller Dateien
 
 Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
@@ -543,7 +654,13 @@ Status: ✅ = in der App eingebaut, ☐ = fehlt noch.
 | Katze-Kuh (`cat-cow`) | `cat-cow-1.png`, `cat-cow-2.png` | ✅ |
 | World’s Greatest Stretch (`worlds-greatest-stretch`) | `worlds-greatest-stretch-1.png`, `worlds-greatest-stretch-2.png` | ✅ |
 | Hüftbeuger-Dehnung (`hip-flexor-stretch`) | `hip-flexor-stretch-1.png`, `hip-flexor-stretch-2.png` | ✅ |
-| **Gesamt: 23 Übungen** | **49 Bilder** | **49 von 49 erledigt** |
+| Hüftbrücke (`glute-bridge`) | `glute-bridge-1.webp`, `glute-bridge-2.webp` | ☐ |
+| Seitlicher Ausfallschritt (`lateral-lunge`) | `lateral-lunge-1.webp`, `lateral-lunge-2.webp` | ☐ |
+| Russian Twist (`russian-twist`) | `russian-twist-1.webp`, `russian-twist-2.webp` | ☐ |
+| Dead Bug (`dead-bug`) | `dead-bug-1.webp`, `dead-bug-2.webp` | ☐ |
+| Halbkniender Press (`half-kneeling-press`) | `half-kneeling-press-1.webp`, `half-kneeling-press-2.webp` | ☐ |
+| Around the World (`around-the-world`) | `around-the-world-1.webp`, `around-the-world-2.webp` | ☐ |
+| **Gesamt: 29 Übungen** | **61 Bilder** | **49 von 61 erledigt** |
 
 ---
 
@@ -568,16 +685,16 @@ Jedes Bild kurz prüfen, bevor du es herunterlädst:
 
 - **Rücken gerade?** Bei Hüftbeuge-Übungen (Deadlift, Swing, Row, Single-Leg Deadlift) neutraler,
   flacher Rücken – kein Katzenbuckel, kein Hohlkreuz. Oben im Stand kein Zurücklehnen.
-- **Glocke richtig gehalten?** Rack: Glocke außen auf dem Unterarm, Ellbogen am Rumpf,
-  Handgelenk gerade. Overhead: Arm senkrecht, Bizeps am Ohr, Glocke auf der Unterarm-Rückseite.
+- **Kettlebell richtig gehalten?** Rack: Kettlebell außen auf dem Unterarm, Ellbogen am Rumpf,
+  Handgelenk gerade. Overhead: Arm senkrecht, Bizeps am Ohr, Kettlebell auf der Unterarm-Rückseite.
   Goblet: an den Hörnern vor der Brust. Halo: umgedreht, Boden nach oben.
-- **Richtige Hand / Seite?** Bei einseitigen Übungen Glocke in der rechten Hand (zum Betrachter).
+- **Richtige Hand / Seite?** Bei einseitigen Übungen Kettlebell in der rechten Hand (zum Betrachter).
 - **Hände & Finger ok?** Fünf Finger, Hand umschließt den Griff wirklich, keine verschmolzenen
-  oder doppelten Hände/Glocken.
+  oder doppelten Hände/Kettlebells.
 - **Füße & Knie:** Fersen am Boden, wo verlangt; Knie zeigen in Richtung Fußspitzen.
 - **Einheitlichkeit:** gleiche Figur, Kleidung, Farben, Größe im Bild, Blick nach rechts,
   gleicher Hintergrund, kein Text, kein Logo, kein Wasserzeichen.
-- **Format:** quadratisch, ganzer Körper mit Rand sichtbar (Kopf, Hände, Füße, Glocke nicht abgeschnitten).
+- **Format:** quadratisch, ganzer Körper mit Rand sichtbar (Kopf, Hände, Füße, Kettlebell nicht abgeschnitten).
 
 ### Fehler gezielt korrigieren lassen
 

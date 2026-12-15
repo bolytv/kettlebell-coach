@@ -101,7 +101,7 @@ export function exState(exId) {
   if (!state.ex[exId]) state.ex[exId] = { weight: defaultWeight(exId), fails: 0 };
   const s = state.ex[exId];
   if (EX[exId]?.load !== 'none' && (!s.weight || !state.profile.bells.includes(s.weight))) {
-    // Glocke wurde entfernt → passende vorhandene wählen
+    // Kettlebell wurde entfernt → passende vorhandene wählen
     const b = bells();
     if (b.length) s.weight = b.reduce((best, x) => (Math.abs(x - s.weight) < Math.abs(best - s.weight) ? x : best), b[0]);
   }

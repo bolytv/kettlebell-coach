@@ -10,10 +10,11 @@
 //  warmup / cooldown                                           – Standard-Aufwärmen bzw. Cool-down
 
 export const WARMUP = [
-  { type: 'timed', ex: 'cat-cow', seconds: 40 },
+  { type: 'timed', ex: 'cat-cow', seconds: 30 },
   { type: 'timed', ex: 'worlds-greatest-stretch', seconds: 30, sides: true },
-  { type: 'timed', ex: 'halo', seconds: 40, light: true, note: 'Nach der Hälfte die Richtung wechseln.' },
-  { type: 'timed', ex: 'goblet-squat', seconds: 30, light: true, note: 'Unten halten, mit den Ellbogen die Knie sanft nach außen drücken.' },
+  { type: 'timed', ex: 'halo', seconds: 30, light: true, note: 'Nach der Hälfte die Richtung wechseln.' },
+  { type: 'timed', ex: 'around-the-world', seconds: 30, light: true, note: 'Nach der Hälfte die Richtung wechseln.' },
+  { type: 'timed', ex: 'goblet-squat', seconds: 20, light: true, note: 'Unten halten, mit den Ellbogen die Knie sanft nach außen drücken.' },
   { type: 'timed', ex: 'deadlift', seconds: 30, light: true, note: 'Leichte, lockere Wiederholungen – Hüftbeuge einschleifen.' },
 ];
 
@@ -32,7 +33,7 @@ export const PROGRAMS = [
     weeks: 4,
     perWeek: 3,
     description:
-      'Der Einstieg: Du lernst die wichtigsten Grundmuster – Hüftbeuge (Kreuzheben, Swing), Kniebeuge, Ziehen, Drücken und den Turkish Get-up. Wiederholungen werden langsam gesteigert, bevor die nächste Kettlebell dran ist. Technik geht immer vor Gewicht.',
+      'Der Einstieg: Du lernst die wichtigsten Grundmuster – Hüftbeuge (Kreuzheben, Swing), Kniebeuge, Ziehen, Drücken, Rumpfstabilität und den Turkish Get-up. Wiederholungen werden langsam gesteigert, bevor die nächste Kettlebell dran ist. Technik geht immer vor Gewicht.',
     workouts: [
       {
         id: 'a',
@@ -40,9 +41,9 @@ export const PROGRAMS = [
         blocks: [
           { type: 'warmup' },
           { type: 'sets', ex: 'deadlift', sets: 3, reps: [8, 12], rest: 60 },
-          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12], rest: 60 },
-          { type: 'sets', ex: 'swing', sets: 5, reps: [10, 15], rest: 45, note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
-          { type: 'timed', ex: 'suitcase-carry', seconds: 30, sides: true, rounds: 2, rest: 20 },
+          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12], rest: 45 },
+          { type: 'sets', ex: 'swing', sets: 4, reps: [10, 15], rest: 45, note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
+          { type: 'sets', ex: 'glute-bridge', sets: 2, reps: [8, 12], rest: 30, note: 'Oben kurz halten und den Po fest anspannen.' },
           { type: 'cooldown' },
         ],
       },
@@ -51,10 +52,10 @@ export const PROGRAMS = [
         name: 'B – Get-up, Ziehen & Drücken',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'getup', sets: 3, reps: [1, 2], rest: 60, note: 'Langsam! Jede Position kurz halten.' },
-          { type: 'sets', ex: 'row', sets: 3, reps: [8, 12], rest: 45 },
-          { type: 'sets', ex: 'floor-press', sets: 3, reps: [8, 12], rest: 45 },
-          { type: 'sets', ex: 'swing', sets: 5, reps: [10, 15], rest: 45 },
+          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], rest: 45, note: 'Langsam! Jede Position kurz halten.' },
+          { type: 'sets', ex: 'row', sets: 3, reps: [8, 12], rest: 30 },
+          { type: 'sets', ex: 'floor-press', sets: 2, reps: [8, 12], rest: 30 },
+          { type: 'sets', ex: 'dead-bug', sets: 2, reps: [5, 8], rest: 30, note: 'Langsam, der untere Rücken bleibt am Boden.' },
           { type: 'cooldown' },
         ],
       },
@@ -76,10 +77,9 @@ export const PROGRAMS = [
         name: 'A – Press-Leitern',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'clean', sets: 3, reps: [5, 8], rest: 45 },
-          { type: 'ladder', ex: 'press', rungs: [1, 2, 3], ladders: [3, 5], restRung: 20, rest: 60, note: 'Leiter: 1, 2, 3 Wdh. pro Seite, dann von vorne.' },
-          { type: 'sets', ex: 'front-squat', sets: 3, reps: [5, 8], rest: 60 },
-          { type: 'sets', ex: 'one-arm-swing', sets: 4, reps: [10, 15], rest: 45 },
+          { type: 'sets', ex: 'clean', sets: 2, reps: [5, 8], rest: 30 },
+          { type: 'ladder', ex: 'press', rungs: [1, 2, 3], ladders: [3, 5], restRung: 20, rest: 45, note: 'Leiter: 1, 2, 3 Wdh. pro Seite, dann von vorne.' },
+          { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8], rest: 45 },
           { type: 'cooldown' },
         ],
       },
@@ -88,11 +88,10 @@ export const PROGRAMS = [
         name: 'B – Get-up & Ziehen',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'getup', sets: 3, reps: [1, 3], rest: 60 },
-          { type: 'sets', ex: 'single-leg-deadlift', sets: 3, reps: [6, 10], rest: 45 },
-          { type: 'sets', ex: 'row', sets: 4, reps: [6, 10], rest: 45 },
-          { type: 'sets', ex: 'push-press', sets: 3, reps: [5, 8], rest: 60 },
-          { type: 'timed', ex: 'suitcase-carry', seconds: 40, sides: true, rounds: 2, rest: 20 },
+          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], rest: 45 },
+          { type: 'sets', ex: 'single-leg-deadlift', sets: 2, reps: [6, 10], rest: 30 },
+          { type: 'sets', ex: 'row', sets: 3, reps: [6, 10], rest: 30 },
+          { type: 'sets', ex: 'half-kneeling-press', sets: 2, reps: [5, 8], rest: 30 },
           { type: 'cooldown' },
         ],
       },
@@ -101,10 +100,10 @@ export const PROGRAMS = [
         name: 'C – Beine & Swing-EMOM',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'deadlift', sets: 4, reps: [6, 10], rest: 60 },
-          { type: 'sets', ex: 'reverse-lunge', sets: 3, reps: [6, 10], rest: 45 },
-          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5], rest: 45, note: 'Leicht und langsam.' },
-          { type: 'emom', ex: 'swing', minutes: 10, reps: [10, 20] },
+          { type: 'sets', ex: 'deadlift', sets: 3, reps: [6, 10], rest: 60 },
+          { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10], rest: 30 },
+          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5], rest: 30, note: 'Leicht und langsam.' },
+          { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
           { type: 'cooldown' },
         ],
       },
@@ -119,7 +118,7 @@ export const PROGRAMS = [
     weeks: 4,
     perWeek: 3,
     description:
-      'Kurze, intensive Einheiten für Ausdauer und Fettverbrennung: Swing-EMOMs, Tabata und Zirkeltraining. Wähle eine Glocke, mit der die Technik auch müde sauber bleibt.',
+      'Kurze, intensive Einheiten für Ausdauer und Fettverbrennung: Swing-EMOMs, Tabata und Zirkeltraining. Wähle eine Kettlebell, mit der die Technik auch müde sauber bleibt.',
     workouts: [
       {
         id: 'a',
@@ -140,6 +139,7 @@ export const PROGRAMS = [
           { type: 'interval', name: 'Tabata 1', work: 20, rest: 10, rounds: 8, exercises: ['swing', 'goblet-squat'] },
           { type: 'rest', seconds: 90 },
           { type: 'interval', name: 'Tabata 2', work: 20, rest: 10, rounds: 8, exercises: ['high-pull', 'reverse-lunge'], note: 'Einarmige Übungen: bei jeder Runde die Seite wechseln.' },
+          { type: 'timed', ex: 'russian-twist', seconds: 30, rounds: 4, rest: 20, light: true, note: 'Füße bleiben am Boden, ruhig drehen.' },
           { type: 'cooldown' },
         ],
       },
@@ -153,8 +153,8 @@ export const PROGRAMS = [
             items: [
               { ex: 'deadlift', reps: 10 },
               { ex: 'goblet-squat', reps: 10 },
-              { ex: 'swing', reps: 15 },
-              { ex: 'row', reps: 8 },
+              { ex: 'swing', reps: 12 },
+              { ex: 'row', reps: 6 },
               { ex: 'thruster', reps: 5 },
             ],
           },

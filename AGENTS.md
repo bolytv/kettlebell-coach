@@ -98,7 +98,7 @@ Dateien aus dem Bereich des anderen Agenten werden nur nach Absprache in `TASKS.
 
 **Ansicht**
 - Seitenansicht, Blick nach rechts.
-- Ausnahmen laut `docs/BILD-PROMPTS.md`: Halo, Windmühle und `worlds-greatest-stretch-2` schräg von vorne, Bodenpositionen leicht von oben.
+- Ausnahmen laut `docs/BILD-PROMPTS.md`: Halo, Windmühle, Russian Twist, Around the World und `worlds-greatest-stretch-2` schräg von vorne, Seitlicher Ausfallschritt von vorne, Bodenpositionen leicht von oben.
 - Bei einseitigen Übungen ist die Kettlebell in der rechten Hand.
 
 **Einheitlicher Bildausschnitt innerhalb einer Übung**
@@ -109,7 +109,7 @@ Dateien aus dem Bereich des anderen Agenten werden nur nach Absprache in `TASKS.
 **Saubere Technik**
 - neutraler Rücken
 - Kettlebell richtig gehalten:
-  - Rack: Glocke auf dem Unterarm, Ellbogen am Rumpf, Handgelenk gerade
+  - Rack: Kettlebell auf dem Unterarm, Ellbogen am Rumpf, Handgelenk gerade
   - Lockout: Arm senkrecht, Bizeps am Ohr
 - anatomisch korrekte Hände und Finger
 - Bilder mit falscher Technik werden im Review abgelehnt.

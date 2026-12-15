@@ -82,6 +82,7 @@ export function speakable(text) {
     .replace(/\bGet-ups?\b/gi, 'Get app')
     .replace(/\bSquats\b/g, 'Skwotts')
     .replace(/\bSquat\b/g, 'Skwott')
+    .replace(/\bKettlebell(s?)\b/g, 'Kettelbell$1')
     .replace(/\bWdh\./g, 'Wiederholungen')
     .replace(/(\d)\s?kg\b/g, '$1 Kilo')
     .replace(/(\d)\s?°/g, '$1 Grad')
