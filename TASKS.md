@@ -19,7 +19,8 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 
 ## In Arbeit
 
-- (nichts)
+- [ ] T11 · Claude Code · Fachliches Trainer-Review (Technik, Sicherheit, Pausen, Progression)
+  - Branch `claude/trainer-review`, Vorschläge R1–R13 als einzelne Commits zum Auswählen. Kein PR, Entscheidung durch @bolytv.
 
 ## Erledigt
 
