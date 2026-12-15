@@ -10,7 +10,7 @@ export const IMAGES = {
   'clean': 2,
   'press': 2,
   'row': 2,
-  'getup': 4,
+  'getup': 5,
   'floor-press': 2,
   'suitcase-carry': 2,
   'cat-cow': 2,

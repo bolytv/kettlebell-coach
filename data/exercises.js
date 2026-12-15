@@ -280,7 +280,7 @@ export const EXERCISES = [
     bodyweightStart: true,
     unilateral: true,
     muscles: 'Ganzkörper, Schulterstabilität, Rumpf',
-    poses: ['getup_lying', 'getup_sit', 'getup_kneel', 'overhead_stand'],
+    poses: ['getup_setup', 'getup_lying', 'getup_sit', 'getup_kneel', 'overhead_stand'],
     steps: [
       'Seitlich liegen, die Kettlebell mit beiden Händen greifen, an die Brust ziehen, auf den Rücken rollen und mit beiden Händen nach oben drücken.',
       'Kettlebell mit gestrecktem Arm über der Schulter. Bein auf der Kettlebell-Seite aufstellen, anderer Arm und Bein im 45°-Winkel abgelegt.',
@@ -293,7 +293,7 @@ export const EXERCISES = [
     cues: [
       'Langsam – jeder Schritt ist eine eigene Position.',
       'Blick zur Kettlebell, solange du nicht stehst.',
-      'Arm bleibt immer senkrecht und gestreckt.',
+      'Nach dem Hochdrücken bleibt der Arm beim Aufstehen und Zurücklegen senkrecht und gestreckt.',
       'Schulter gepackt, Handgelenk gerade.',
       'Ruhig weiteratmen, in keiner Position die Luft anhalten.',
     ],
