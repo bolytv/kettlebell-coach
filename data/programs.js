@@ -1,13 +1,15 @@
 // Trainingspläne.
 // Block-Typen:
-//  sets     { ex, sets, reps:[min,max], rest }                 – Sätze mit Wiederholungsbereich (Doppel-Progression)
-//  ladder   { ex, rungs:[1,2,3], ladders:[min,max], restRung, rest } – Leitern, Progression über Anzahl Leitern
+//  sets     { ex, sets, reps:[min,max] }                       – Sätze mit Wiederholungsbereich (Doppel-Progression)
+//  ladder   { ex, rungs:[1,2,3], ladders:[min,max], restRung } – Leitern, Progression über Anzahl Leitern
 //  emom     { ex, minutes, reps:[min,max] }                    – jede Minute X Wdh., Rest der Minute Pause
 //  interval { name, work, rest, rounds, exercises:[…] }        – z. B. Tabata, Übungen im Wechsel
 //  circuit  { rounds, rest, items:[{ex, reps}|{ex, seconds}] } – Zirkel, Pause nach jeder Runde
 //  timed    { ex, seconds, sides, rounds, rest, light, note }  – Zeitübung (Mobilität, Tragen, Halten)
 //  rest     { seconds }
 //  warmup / cooldown                                           – Standard-Aufwärmen bzw. Cool-down
+// Die Pausen zwischen Sätzen (30 s) und beim Übungswechsel (90 s) setzt js/workout.js zentral (REST).
+// Eine Einheit kann die Wechselpause mit changeRest überschreiben.
 
 export const WARMUP = [
   { type: 'timed', ex: 'cat-cow', seconds: 30 },
@@ -40,10 +42,10 @@ export const PROGRAMS = [
         name: 'A – Hüftbeuge & Kniebeuge',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'deadlift', sets: 3, reps: [8, 12], rest: 60 },
-          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12], rest: 45 },
-          { type: 'sets', ex: 'swing', sets: 4, reps: [10, 15], rest: 45, note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
-          { type: 'sets', ex: 'glute-bridge', sets: 2, reps: [8, 12], rest: 30, note: 'Oben kurz halten und den Po fest anspannen.' },
+          { type: 'sets', ex: 'deadlift', sets: 4, reps: [8, 12] },
+          { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12] },
+          { type: 'sets', ex: 'swing', sets: 4, reps: [10, 15], note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
+          { type: 'sets', ex: 'glute-bridge', sets: 3, reps: [8, 12], note: 'Oben kurz halten und den Po fest anspannen.' },
           { type: 'cooldown' },
         ],
       },
@@ -52,10 +54,10 @@ export const PROGRAMS = [
         name: 'B – Get-up, Ziehen & Drücken',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], rest: 45, note: 'Langsam! Jede Position kurz halten.' },
-          { type: 'sets', ex: 'row', sets: 3, reps: [8, 12], rest: 30 },
-          { type: 'sets', ex: 'floor-press', sets: 2, reps: [8, 12], rest: 30 },
-          { type: 'sets', ex: 'dead-bug', sets: 2, reps: [5, 8], rest: 30, note: 'Langsam, der untere Rücken bleibt am Boden.' },
+          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], note: 'Langsam! Jede Position kurz halten.' },
+          { type: 'sets', ex: 'row', sets: 3, reps: [8, 12] },
+          { type: 'sets', ex: 'floor-press', sets: 2, reps: [8, 12] },
+          { type: 'sets', ex: 'dead-bug', sets: 2, reps: [5, 8], note: 'Langsam, der untere Rücken bleibt am Boden.' },
           { type: 'cooldown' },
         ],
       },
@@ -77,9 +79,9 @@ export const PROGRAMS = [
         name: 'A – Press-Leitern',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'clean', sets: 2, reps: [5, 8], rest: 30 },
-          { type: 'ladder', ex: 'press', rungs: [1, 2, 3], ladders: [3, 5], restRung: 20, rest: 45, note: 'Leiter: 1, 2, 3 Wdh. pro Seite, dann von vorne.' },
-          { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8], rest: 45 },
+          { type: 'sets', ex: 'clean', sets: 2, reps: [5, 8] },
+          { type: 'ladder', ex: 'press', rungs: [1, 2, 3], ladders: [3, 5], restRung: 15, note: 'Leiter: 1, 2, 3 Wdh. pro Seite, dann von vorne.' },
+          { type: 'timed', ex: 'suitcase-carry', seconds: 35, sides: true, rounds: 3, note: 'Aufrecht gehen, die Schultern bleiben gerade.' },
           { type: 'cooldown' },
         ],
       },
@@ -88,10 +90,11 @@ export const PROGRAMS = [
         name: 'B – Get-up & Ziehen',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2], rest: 45 },
-          { type: 'sets', ex: 'single-leg-deadlift', sets: 2, reps: [6, 10], rest: 30 },
-          { type: 'sets', ex: 'row', sets: 3, reps: [6, 10], rest: 30 },
-          { type: 'sets', ex: 'half-kneeling-press', sets: 2, reps: [5, 8], rest: 30 },
+          { type: 'timed', ex: 'armbar', seconds: 20, sides: true, light: true, note: 'Vorbereitung für den Get-up: Schulter stabil, Blick zur Kettlebell.' },
+          { type: 'sets', ex: 'getup', sets: 2, reps: [1, 2] },
+          { type: 'sets', ex: 'single-leg-deadlift', sets: 2, reps: [6, 10] },
+          { type: 'sets', ex: 'row', sets: 3, reps: [6, 10] },
+          { type: 'sets', ex: 'half-kneeling-press', sets: 2, reps: [5, 8] },
           { type: 'cooldown' },
         ],
       },
@@ -100,9 +103,9 @@ export const PROGRAMS = [
         name: 'C – Beine & Swing-EMOM',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'deadlift', sets: 3, reps: [6, 10], rest: 60 },
-          { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10], rest: 30 },
-          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5], rest: 30, note: 'Leicht und langsam.' },
+          { type: 'sets', ex: 'deadlift', sets: 3, reps: [6, 10] },
+          { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8] },
+          { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10] },
           { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
           { type: 'cooldown' },
         ],
@@ -126,7 +129,6 @@ export const PROGRAMS = [
         blocks: [
           { type: 'warmup' },
           { type: 'emom', ex: 'swing', minutes: 12, reps: [10, 20] },
-          { type: 'rest', seconds: 90 },
           { type: 'timed', ex: 'suitcase-carry', seconds: 40, sides: true, rounds: 2, rest: 20 },
           { type: 'cooldown' },
         ],
@@ -137,8 +139,8 @@ export const PROGRAMS = [
         blocks: [
           { type: 'warmup' },
           { type: 'interval', name: 'Tabata 1', work: 20, rest: 10, rounds: 8, exercises: ['swing', 'goblet-squat'] },
-          { type: 'rest', seconds: 90 },
           { type: 'interval', name: 'Tabata 2', work: 20, rest: 10, rounds: 8, exercises: ['high-pull', 'reverse-lunge'], note: 'Einarmige Übungen: bei jeder Runde die Seite wechseln.' },
+          { type: 'timed', ex: 'suitcase-carry', seconds: 30, sides: true, rounds: 2 },
           { type: 'timed', ex: 'russian-twist', seconds: 30, rounds: 4, rest: 20, light: true, note: 'Füße bleiben am Boden, ruhig drehen.' },
           { type: 'cooldown' },
         ],
@@ -149,7 +151,7 @@ export const PROGRAMS = [
         blocks: [
           { type: 'warmup' },
           {
-            type: 'circuit', rounds: 4, rest: 60,
+            type: 'circuit', rounds: 5, rest: 60,
             items: [
               { ex: 'deadlift', reps: 10 },
               { ex: 'goblet-squat', reps: 10 },
@@ -177,6 +179,7 @@ export const PROGRAMS = [
       {
         id: 'a',
         name: 'Mobilität & Rücken',
+        changeRest: 30, // lockere Einheit: kurze Pausen auch beim Übungswechsel
         blocks: [
           { type: 'timed', ex: 'cat-cow', seconds: 60 },
           { type: 'timed', ex: 'worlds-greatest-stretch', seconds: 40, sides: true },
@@ -184,7 +187,7 @@ export const PROGRAMS = [
           { type: 'timed', ex: 'halo', seconds: 45, light: true, note: 'Nach der Hälfte die Richtung wechseln.' },
           { type: 'timed', ex: 'goblet-squat', seconds: 45, light: true, note: 'Unten halten und sanft hin und her wiegen.' },
           { type: 'timed', ex: 'armbar', seconds: 30, sides: true, light: true },
-          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5], rest: 30 },
+          { type: 'sets', ex: 'windmill', sets: 2, reps: [3, 5] },
           { type: 'timed', ex: 'suitcase-carry', seconds: 30, sides: true },
         ],
       },

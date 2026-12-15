@@ -32,10 +32,45 @@ function expandBlocks(blocks) {
   return out;
 }
 
+/** Pausen in Sekunden – zentral für alle Programme. */
+export const REST = {
+  set: 30, // zwischen Sätzen derselben Übung (auch zwischen Leitern und Runden)
+  change: 90, // beim Wechsel zur nächsten Übung im Haupttraining
+  section: 30, // Aufwärmen → Training → Cool-down
+  prep: 10, // Übergang: in Position gehen, bevor ein Countdown startet
+};
+
+// Leichte Zeitübungen (Dehnen, Mobilität) – danach braucht es keine Erholungspause.
+const easy = (b) => b.type === 'timed' && (b.light || EX[b.ex].load === 'none');
+
+/** Pause zwischen zwei aufeinanderfolgenden Blöcken. */
+function gapBetween(a, b, workout) {
+  const sa = a.section || 'Training', sb = b.section || 'Training';
+  if (sa !== sb) return REST.section;
+  if (sb !== 'Training' || a.type === 'rest' || b.type === 'rest' || easy(a)) return 0;
+  return workout.changeRest ?? REST.change;
+}
+
+/**
+ * Vor zeitgesteuerten Übungen, vor denen keine Pause liegt, einen kurzen Übergang einfügen
+ * (auch beim Seitenwechsel), damit der Countdown erst startet, wenn man in Position ist.
+ */
+function addTransitions(steps) {
+  const out = [];
+  for (const s of steps) {
+    const prev = out[out.length - 1];
+    const timed = s.kind === 'work' && s.mode === 'time';
+    const fresh = !prev || (prev.kind === 'work' && (prev.bi !== s.bi || (s.side && !s.interval && prev.side !== s.side)));
+    if (timed && fresh) out.push({ kind: 'rest', prep: true, seconds: REST.prep, section: s.section });
+    out.push(s);
+  }
+  return out;
+}
+
 /**
  * Erzeugt die Schritte. Jeder Schritt:
  *  { kind:'work', mode:'reps'|'time', ex, reps, seconds, weight, side, setNo, setTotal, bi, label, note, section }
- *  { kind:'rest', seconds }
+ *  { kind:'rest', seconds, prep? }   prep = Übergang („Gleich: …“) statt Pause
  */
 export function buildSteps(workout) {
   const blocks = expandBlocks(workout.blocks);
@@ -51,15 +86,15 @@ export function buildSteps(workout) {
   blocks.forEach((b, bi) => {
     const section = b.section || 'Training';
     const ex = b.ex && EX[b.ex];
+    if (bi > 0) rest(gapBetween(blocks[bi - 1], b, workout));
     switch (b.type) {
       case 'sets': {
         const reps = targetFor(b);
         for (let i = 0; i < b.sets; i++) {
+          if (i) rest(REST.set);
           steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps, target: reps, weight: weightFor(b), perSide: ex.unilateral,
             setNo: i + 1, setTotal: b.sets, bi, note: b.note, section });
-          if (i < b.sets - 1) rest(b.rest);
         }
-        rest(b.rest);
         break;
       }
       case 'ladder': {
@@ -67,14 +102,14 @@ export function buildSteps(workout) {
         let setNo = 0;
         const total = n * b.rungs.length;
         for (let l = 0; l < n; l++) {
+          if (l) rest(REST.set);
           b.rungs.forEach((r, ri) => {
+            if (ri) rest(Math.min(b.restRung ?? REST.set, REST.set));
             setNo++;
             steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps: r, weight: weightFor(b), perSide: ex.unilateral,
               setNo, setTotal: total, target: n, label: `Leiter ${l + 1}/${n} · Stufe ${r}`, bi, note: b.note, section,
               ladder: l + 1, ladders: n, rung: ri, rungs: b.rungs });
-            if (ri < b.rungs.length - 1) rest(b.restRung);
           });
-          rest(b.rest);
         }
         break;
       }
@@ -95,7 +130,6 @@ export function buildSteps(workout) {
             interval: b.name, work: b.work, pause: b.rest });
           if (r < b.rounds - 1) rest(b.rest);
         }
-        rest(60);
         break;
       }
       case 'circuit': {
@@ -108,20 +142,18 @@ export function buildSteps(workout) {
           });
           if (r < b.rounds - 1) rest(b.rest);
         }
-        rest(60);
         break;
       }
       case 'timed': {
+        // Runden wie Sätze: Pause erst nach beiden Seiten, Seitenwechsel über den Übergang
         const rounds = b.rounds || 1;
         for (let r = 0; r < rounds; r++) {
-          const sides = b.sides ? ['links', 'rechts'] : [null];
-          sides.forEach((side, si) => {
+          if (r) rest(Math.min(b.rest ?? REST.set, REST.set));
+          for (const side of b.sides ? ['links', 'rechts'] : [null]) {
             steps.push({ kind: 'work', mode: 'time', ex: b.ex, seconds: b.seconds, weight: weightFor(b), side,
               setNo: r + 1, setTotal: rounds, bi, note: b.note, section, light: b.light });
-            if (b.rest && (si < sides.length - 1 || r < rounds - 1)) rest(b.rest);
-          });
+          }
         }
-        if (section === 'Training') rest(30);
         break;
       }
       case 'rest':
@@ -131,18 +163,37 @@ export function buildSteps(workout) {
   });
   // keine Pause am Ende
   while (steps.length && steps[steps.length - 1].kind === 'rest') steps.pop();
-  return { steps, blocks };
+  return { steps: addTransitions(steps), blocks };
 }
 
-/** Grobe Dauer in Minuten. */
-export function estimateMinutes(workout) {
+// Sekunden pro Wiederholung (gemessen an ruhigem, sauberem Tempo); sonst 2,5 s
+const TEMPO = { swing: 1.8, 'one-arm-swing': 1.8, 'high-pull': 2, snatch: 2.2, getup: 35, windmill: 5, 'glute-bridge': 3, 'dead-bug': 3 };
+
+/** Geschätzte Dauer eines Schritts in Sekunden (bei Wdh.: Ansage, Griff, ggf. Seitenwechsel). */
+export function stepSeconds(s) {
+  if (s.kind === 'rest' || s.mode === 'time') return s.seconds;
+  return s.reps * (TEMPO[s.ex] ?? 2.5) * (s.perSide ? 2 : 1) + (s.perSide ? 5 : 0) + 6;
+}
+
+/**
+ * Dauer je Abschnitt in Sekunden: { Aufwärmen, Training, Cool-down, gesamt }.
+ * Pausen zählen zum Abschnitt, in dem sie liegen; die Pause beim Abschnittswechsel nur zur Gesamtdauer.
+ */
+export function estimateParts(workout) {
   const { steps } = buildSteps(workout);
-  const sec = steps.reduce((t, s) => {
-    if (s.kind === 'rest' || s.mode === 'time') return t + s.seconds;
-    const perRep = s.ex === 'getup' ? 40 : 3.5;
-    return t + s.reps * perRep * (s.perSide ? 2 : 1) + 10;
-  }, 0);
-  return Math.max(5, Math.round(sec / 60 / 5) * 5);
+  const parts = { Aufwärmen: 0, Training: 0, 'Cool-down': 0, gesamt: 0 };
+  steps.forEach((s, i) => {
+    const sec = stepSeconds(s);
+    parts.gesamt += sec;
+    const sec0 = s.section || (steps[i - 1]?.section === steps[i + 1]?.section ? steps[i + 1].section : null);
+    if (sec0) parts[sec0] += sec;
+  });
+  return parts;
+}
+
+/** Geschätzte Gesamtdauer in Minuten. */
+export function estimateMinutes(workout) {
+  return Math.max(1, Math.round(estimateParts(workout).gesamt / 60));
 }
 
 /** Blöcke, die bewertet werden und eine Steigerung bekommen. */
@@ -150,7 +201,8 @@ export const PROGRESSIVE = ['sets', 'ladder', 'emom'];
 
 /**
  * Steigerungs-Vorschläge nach dem Training (Doppel-Progression):
- * erst das Ziel (Wdh., EMOM-Wdh., Leitern) bis zum oberen Ende steigern,
+ * erst das Ziel (Wdh., EMOM-Wdh., Leitern) bis zum oberen Ende steigern – um 1 (gut) bzw. 2 (leicht),
+ * mindestens aber auf die Zahl, die in allen Sätzen geschafft wurde –
  * dann die nächstschwerere Kettlebell und wieder unten beginnen.
  * results: [{ block, weight, done:[reps…], target, rating:'leicht'|'gut'|'schwer' }]
  */
@@ -174,8 +226,12 @@ export function suggestions(results) {
     if (r.rating !== 'schwer' && allHit) {
       fails = 0;
       if (cur.value < hi) {
-        next.value = Math.min(hi, cur.value + (r.rating === 'leicht' ? 2 : 1));
-        text = `Nächstes Mal ${next.value} ${unit}.`;
+        // Mehr geschafft als geplant? Dann zählt, was in allen Sätzen drin war.
+        const got = b.type === 'sets' && r.done.length ? Math.min(...r.done) : 0;
+        next.value = Math.min(hi, Math.max(cur.value + (r.rating === 'leicht' ? 2 : 1), got));
+        text = got > cur.value
+          ? `Du hast ${r.done.length > 1 ? 'in jedem Satz ' : ''}${got} geschafft – nächstes Mal ${next.value} ${unit}.`
+          : `Nächstes Mal ${next.value} ${unit}.`;
       } else {
         const heavier = nextBell(cur.weight, 1);
         if (heavier && ex.load !== 'none') {

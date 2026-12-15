@@ -138,11 +138,13 @@ function restTxt(s) {
   }
   if (prev.ladder && sameBlock) {
     if (next.ladder === prev.ladder) return vary('restRung', [`Kurz Pause, ${dur}.`, `${cap(dur)} Pause.`, `Durchatmen, ${dur}.`]);
-    return `Leiter ${num(prev.ladder)} geschafft. ${cap(dur)} Pause.${next.ladder === next.ladders ? ' Dann kommt die letzte Leiter.' : ''}`;
+    const done = vary('ladderDone', [`Leiter ${num(prev.ladder, { fem: true })} geschafft.`, 'Leiter geschafft.', `Das war Leiter ${num(prev.ladder, { fem: true })}.`]);
+    return `${done} ${cap(dur)} Pause.${next.ladder === next.ladders ? ' Dann kommt die letzte Leiter.' : ''}`;
   }
   if (prev.flow && sameBlock) {
     const half = halftimeTxt(s);
-    return `${half || `Runde ${num(prev.setNo)} geschafft.`} ${cap(dur)} Pause.${next.setNo === next.setTotal ? ' Dann die letzte Runde.' : ''}`;
+    const done = half || vary('roundDone', [`Runde ${num(prev.setNo, { fem: true })} geschafft.`, 'Runde geschafft, stark.', `Das war Runde ${num(prev.setNo, { fem: true })}.`]);
+    return `${done} ${cap(dur)} Pause.${next.setNo === next.setTotal ? ' Dann die letzte Runde.' : ''}`;
   }
   if (sameEx) {
     const half = halftimeTxt(s);
@@ -187,7 +189,15 @@ function setsTxt(s, prev) {
     return [intro, `${plan}${w ? `, ${w}` : ''}.`, tipTxt(s)].join(' ');
   }
   if (s.setNo === s.setTotal) {
-    const opts = [`Letzter Satz! Noch mal ${short}.`, `Und der letzte Satz. ${cap(short)}, schön sauber.`, 'Letzter Satz, du schaffst das.'];
+    const opts = [
+      `Letzter Satz! Noch mal ${short}.`,
+      `Und der letzte Satz. ${cap(short)}, schön sauber.`,
+      'Letzter Satz, du schaffst das.',
+      `Noch ein Satz, dann hast du's. ${cap(short)}.`,
+      `Letzter Satz, hol alles raus! ${cap(short)}.`,
+      `Endspurt. Der letzte Satz, ${short}.`,
+      `Ein Satz noch, ${short}. Dann ist ${name} geschafft.`,
+    ];
     if (ex.load === 'heavy' || ex.load === 'medium') opts.push('Letzter Satz. Gib alles, aber sauber.');
     return vary('lastSet', opts);
   }
@@ -206,8 +216,12 @@ function ladderTxt(s) {
     return [`${nm(s.ex)} als Leiter.`, `${cap(s.rungs.map((r) => num(r)).join(', '))}${ps}, dann wieder von vorne.`,
       `${cap(num(s.ladders, { fem: true }))} Leitern${w ? `, ${w}` : ''}.`, k === 1 ? 'Los geht\'s mit einer Wiederholung.' : `Los geht's mit ${num(k)}.`, tipTxt(s)].join(' ');
   }
-  if (s.rung === 0) return s.ladder === s.ladders ? `Letzte Leiter! Wieder ${short}.` : `Leiter ${num(s.ladder, { fem: true })}. Wieder ${short}.`;
-  if (s.ladder === s.ladders && s.rung === s.rungs.length - 1) return `Und die letzten ${num(k)}.`;
+  if (s.rung === 0) {
+    return s.ladder === s.ladders
+      ? vary('lastLadder', [`Letzte Leiter! Wieder ${short}.`, `Die letzte Leiter. Noch mal von vorne, ${short}.`, `Letzte Leiter, die holst du dir. ${cap(short)}.`])
+      : vary('ladderStart', [`Leiter ${num(s.ladder, { fem: true })}. Wieder ${short}.`, `Nächste Leiter, wir starten mit ${short}.`, `Leiter ${num(s.ladder, { fem: true })}, wieder von vorne.`]);
+  }
+  if (s.ladder === s.ladders && s.rung === s.rungs.length - 1) return vary('lastRung', [`Und die letzten ${num(k)}.`, `Die letzten ${num(k)}, dann hast du's.`]);
   return vary('rung', [`Jetzt ${short}.`, `${cap(short)}.`, `Und ${short}.`]);
 }
 
@@ -232,7 +246,7 @@ function intervalTxt(s) {
     return `${s.interval.replace(/\s*\d+$/, '')}, ${num(s.setTotal, { fem: true })} Runden. ${cap(pl)}${side}${w ? ` ${w}` : ''}, los!`;
   }
   const announced = W.steps[W.i - 1]?.kind === 'rest' && W.steps[W.i - 1].seconds <= 15;
-  if (s.setNo === s.setTotal) return announced ? 'Letzte Runde, los!' : `Letzte Runde! ${cap(pl)}${side}, los!`;
+  if (s.setNo === s.setTotal) return announced ? vary('lastGo', ['Letzte Runde, los!', 'Die letzte, gib Gas!', 'Letzte Runde, alles raus!']) : `Letzte Runde! ${cap(pl)}${side}, los!`;
   if (announced) return vary('go', ['Los!', 'Und los!', 'Weiter, los!']);
   return vary('interval', [`${cap(pl)}${side}! Los.`, `${cap(pl)}${side}, los!`, `Und ${pl}${side}!`]);
 }
@@ -247,8 +261,8 @@ function circuitTxt(s, prev) {
   const roundStart = !prev || prev.bi !== s.bi || prev.setNo !== s.setNo;
   if (roundStart) {
     if (s.setNo === 1) return `Zirkel, ${num(s.setTotal, { fem: true })} Runden. Wir starten mit ${itemW}`;
-    if (s.setNo === s.setTotal) return `Letzte Runde! ${cap(itemW)}`;
-    return `Runde ${num(s.setNo, { fem: true })}. ${cap(itemW)}`;
+    if (s.setNo === s.setTotal) return `${vary('lastRound', ['Letzte Runde!', 'Die letzte Runde, du schaffst das.', 'Letzte Runde, jetzt noch mal alles.'])} ${cap(itemW)}`;
+    return `${vary('round', [`Runde ${num(s.setNo, { fem: true })}.`, `Auf in Runde ${num(s.setNo, { fem: true })}.`])} ${cap(itemW)}`;
   }
   return vary('circuit', [`Weiter: ${itemW}`, `Jetzt ${itemW}`, cap(itemW), `Und ${itemW}`]);
 }
@@ -261,7 +275,9 @@ function timedTxt(s, prev) {
   }
   if (sameBlock && s.setNo > 1) {
     const side = s.side ? ' Wieder links.' : '';
-    return s.setNo === s.setTotal ? `Letzte Runde.${side}` : `Runde ${num(s.setNo, { fem: true })}.${side}`;
+    return s.setNo === s.setTotal
+      ? `${vary('lastTimed', ['Letzte Runde.', 'Und die letzte Runde.', 'Noch eine Runde, die letzte.'])}${side}`
+      : `${vary('timedRound', [`Runde ${num(s.setNo, { fem: true })}.`, `Weiter mit Runde ${num(s.setNo, { fem: true })}.`])}${side}`;
   }
   const dur = duration(s.seconds);
   const ps = s.side ? ' pro Seite' : '';
@@ -277,23 +293,53 @@ function timedTxt(s, prev) {
   return parts.filter(Boolean).join(' ');
 }
 
-function announce(s) {
-  if (s.kind === 'rest') return coach.say(restTxt(s), { interrupt: true });
+/** Übergang vor einer Zeitübung: was kommt, in Position gehen. */
+function prepTxt() {
+  const next = nextWorkStep(W.i + 1);
   const prev = prevWorkStep(W.i - 1);
+  if (prev && prev.bi === next.bi && prev.ex === next.ex && next.side) {
+    const side = next.side === 'rechts' ? 'rechte' : 'linke';
+    return vary('prepSide', [`Seitenwechsel. Geh in Position für die ${side} Seite.`, `Jetzt die ${side} Seite. Richte dich kurz ein.`, 'Und die andere Seite. Geh in Position.']);
+  }
+  const name = nm(next.ex);
+  if (next.interval || next.emom || next.flow) return vary('prepBlock', [`Gleich: ${name}. Geh in Position.`, `Als Nächstes ${name}. Mach dich bereit.`]);
+  const parts = [!prev
+    ? `Wir starten mit ${name}. Geh in Position.`
+    : vary('prep', [`Als Nächstes ${name}. Geh in Position.`, `Gleich kommt ${name}. Mach dich bereit.`, `Weiter mit ${name}. Geh schon mal in Position.`, `Jetzt ${name}. Such dir deine Position.`])];
+  const ps = next.side ? ' pro Seite' : '';
+  parts.push(next.setTotal > 1 ? `${cap(num(next.setTotal, { fem: true }))} Runden, je ${duration(next.seconds)}${ps}.` : `${cap(duration(next.seconds))}${ps}.`);
+  if (next.side) parts.push(vary('startLeft', ['Wir starten links.', 'Links zuerst.', 'Erst links.']));
+  const w = weightTxt(next, next.section === 'Training' && !next.light);
+  if (w) parts.push(`${cap(w)}.`);
+  if (next.section === 'Training') parts.push(tipTxt(next));
+  else if (next.note) parts.push(next.note);
+  return parts.filter(Boolean).join(' ');
+}
+
+/** Begrüßung bzw. Abschnittswechsel vor der Ansage. */
+function leadTxt(s, prev) {
+  if (!W.greeting) return sectionIntro(s, prev);
+  const lead = [W.greeting];
+  W.greeting = '';
+  if (s.section === 'Aufwärmen') lead.push(vary('warm', ['Wir starten mit dem Aufwärmen.', 'Erst mal aufwärmen.']));
+  return lead.join(' ');
+}
+
+function announce(s) {
+  const prev = prevWorkStep(W.i - 1);
+  if (s.prep) return coach.say([leadTxt(nextWorkStep(W.i + 1), prev), prepTxt()].filter(Boolean).join(' '), { interrupt: true });
+  if (s.kind === 'rest') return coach.say(restTxt(s), { interrupt: true });
+  // nach einem Übergang ist schon alles gesagt: nur noch das Startsignal
+  const afterPrep = W.steps[W.i - 1]?.prep;
   let txt;
-  if (s.emom) txt = emomTxt(s);
+  if (afterPrep && s.mode === 'time' && !s.emom && !s.interval && !s.flow) txt = vary('goPrep', ["Los geht's.", 'Und los.', 'Los!']);
+  else if (s.emom) txt = emomTxt(s);
   else if (s.interval) txt = intervalTxt(s);
   else if (s.flow) txt = circuitTxt(s, prev);
   else if (s.ladder) txt = ladderTxt(s);
   else if (s.mode === 'time') txt = timedTxt(s, prev);
   else txt = setsTxt(s, prev);
-  const lead = [];
-  if (W.greeting) {
-    lead.push(W.greeting);
-    W.greeting = '';
-    if (s.section === 'Aufwärmen') lead.push(vary('warm', ['Wir starten mit dem Aufwärmen.', 'Erst mal aufwärmen.']));
-  } else lead.push(sectionIntro(s, prev));
-  coach.say([...lead, txt].filter(Boolean).join(' '), { interrupt: true });
+  coach.say([afterPrep ? '' : leadTxt(s, prev), txt].filter(Boolean).join(' '), { interrupt: true });
 }
 
 /** Zwischenrufe während Countdowns: Halbzeit und zehn Sekunden vor Schluss. */
@@ -387,13 +433,29 @@ function render() {
   const header = `
     <header class="pl-head">
       <button class="icon-btn" data-act="close" aria-label="Training beenden">✕</button>
-      <div class="pl-title"><small>${s.kind === 'rest' ? 'Pause' : s.section}</small><span>${W.workout.name}</span></div>
+      <div class="pl-title"><small>${s.kind === 'rest' && !s.prep ? 'Pause' : s.section}</small><span>${W.workout.name}</span></div>
       <span class="pl-elapsed">${elapsed}</span>
     </header>
     <div class="pl-progress"><div style="width:${progressPct()}%"></div></div>`;
 
   let body = '';
-  if (s.kind === 'rest') {
+  if (s.prep) {
+    const nx = nextWorkStep(W.i + 1);
+    const ex = EX[nx.ex];
+    body = `
+      <div class="pl-work pl-prep">
+        <p class="pl-kicker">Gleich · Geh in Position</p>
+        ${visualHtml(ex, { size: 'lg' })}
+        <div class="pl-meta">${nx.side ? `<b>${nx.side === 'links' ? 'Linke' : 'Rechte'} Seite</b> · ` : ''}${nx.seconds} s</div>
+        <h2 class="pl-ex">${ex.name}</h2>
+        <div class="ring small" id="pl-ring" style="--p:1"><span id="pl-count">${fmtSec(s.seconds)}</span></div>
+        <div class="pl-row">
+          <button class="btn ghost" data-act="pause">${W.paused ? 'Fortsetzen' : 'Anhalten'}</button>
+          <button class="btn" data-act="next">Überspringen ›</button>
+        </div>
+        ${techBox(ex)}
+      </div>`;
+  } else if (s.kind === 'rest') {
     const nx = nextWorkStep(W.i + 1);
     body = `
       <div class="pl-rest">
@@ -407,6 +469,7 @@ function render() {
         ${nx ? `<div class="pl-next"><small>Als Nächstes</small>
           <div class="pl-next-row">${visualHtml(EX[nx.ex], { size: 'xs' })}
           <div><b>${EX[nx.ex].name}</b><br>${workLine(nx)}</div></div></div>` : ''}
+        ${nx ? techBox(EX[nx.ex]) : ''}
       </div>`;
   } else {
     const ex = EX[s.ex];
@@ -436,12 +499,11 @@ function render() {
             <button class="icon-btn" data-act="plus">+</button>
           </div>
           <button class="btn primary xl" data-act="done">Fertig ✓</button>`}
-        <details class="pl-cues"><summary>Technik-Hinweise</summary>
-          <ul>${ex.cues.map((c) => `<li>${c}</li>`).join('')}</ul></details>
         <div class="pl-row small">
           <button class="link" data-act="prev">‹ Zurück</button>
           <button class="link" data-act="skip">Überspringen ›</button>
         </div>
+        ${techBox(ex)}
       </div>`;
   }
   root.innerHTML = header + body;
@@ -452,6 +514,19 @@ function render() {
     $('#pl-ring').style.setProperty('--p', String(Math.max(0, left) / s.seconds));
   }
   root.onclick = onClick;
+}
+
+/** Technik der Übung – dauerhaft sichtbar unter den Bedienelementen. */
+function techBox(ex) {
+  const list = (items) => items.map((x) => `<li>${x}</li>`).join('');
+  return `
+    <section class="pl-tech">
+      <h3>Technik: ${ex.name}</h3>
+      <ol>${list(ex.steps)}</ol>
+      <h4>Darauf achten</h4>
+      <ul>${list(ex.cues)}</ul>
+      ${ex.mistakes?.length ? `<h4>Häufige Fehler</h4><ul>${list(ex.mistakes)}</ul>` : ''}
+    </section>`;
 }
 
 function workLine(s) {

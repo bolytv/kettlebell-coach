@@ -1,8 +1,8 @@
 import { EXERCISES, EX, CATEGORIES } from '../data/exercises.js';
-import { PROGRAMS, PROGRAM } from '../data/programs.js';
+import { PROGRAMS, PROGRAM, WARMUP, COOLDOWN } from '../data/programs.js';
 import { visualHtml, filmstripHtml, startVisuals } from './figure.js';
 import { get, update, save, exState, bells, programProgress, replaceAll, resetAll } from './store.js';
-import { estimateMinutes, targetFor, weightFor } from './workout.js';
+import { estimateMinutes, estimateParts, targetFor, weightFor } from './workout.js';
 import { startWorkout } from './player.js';
 import * as coach from './coach.js';
 import { ICON } from './icons.js';
@@ -56,9 +56,26 @@ function nextWorkout(pid) {
   return { program: p, workout: p.workouts[pr.done % p.workouts.length], index: pr.done % p.workouts.length };
 }
 
+// Aufwärmen und Cool-down: Übungen zum Aufklappen
+const EXTRA = {
+  warmup: { title: 'Aufwärmen', list: WARMUP },
+  cooldown: { title: 'Cool-down', list: COOLDOWN },
+};
+
+function extraBlock(b) {
+  const { title, list } = EXTRA[b.type];
+  const min = Math.round(estimateParts({ blocks: list.map((x) => ({ ...x, section: title })) })[title] / 60);
+  const items = list.map((x) => {
+    const e = EX[x.ex];
+    return `<li><a href="#/uebung/${x.ex}" class="thumb">${visualHtml(e, { size: 'xs', animate: false })}</a>
+      <div><b>${e.name}</b><br><small>${x.seconds} s${x.sides ? ' je Seite' : ''}</small></div></li>`;
+  }).join('');
+  return `<li class="blk"><details><summary><span class="thumb icon">${ICON.flame}</span>
+    <div><b>${title}</b><br><small>${list.length} Übungen · ca. ${min} min</small></div></summary>
+    <ul class="blocks sub">${items}</ul></details></li>`;
+}
+
 function blockSummary(b) {
-  if (b.type === 'warmup') return { title: 'Aufwärmen', sub: 'Mobilität & leichte Bewegung, ca. 4 min' };
-  if (b.type === 'cooldown') return { title: 'Cool-down', sub: 'Dehnen, ca. 2 min' };
   if (b.type === 'rest') return { title: 'Pause', sub: `${b.seconds} s` };
   if (b.type === 'interval') return { title: b.name, sub: `${b.rounds} × ${b.work} s Arbeit / ${b.rest} s Pause · ${b.exercises.map((e) => EX[e].name).join(' ↔ ')}`, ex: b.exercises[0] };
   if (b.type === 'circuit') return { title: `Zirkel · ${b.rounds} Runden`, sub: b.items.map((i) => `${i.reps ?? i.seconds + ' s'} ${EX[i.ex].name}`).join(', '), ex: b.items[0].ex };
@@ -75,6 +92,7 @@ function blockSummary(b) {
 
 function workoutList(workout, showHints = false) {
   return `<ul class="blocks">${workout.blocks.map((b) => {
+    if (EXTRA[b.type]) return extraBlock(b);
     const s = blockSummary(b);
     const pic = s.ex ? `<a href="#/uebung/${s.ex}" class="thumb">${visualHtml(EX[s.ex], { size: 'xs', animate: false })}</a>` : `<span class="thumb icon">${b.type === 'rest' ? ICON.pause : ICON.flame}</span>`;
     return `<li>${pic}<div><b>${s.title}</b><br><small>${s.sub}</small>${showHints && s.hint ? `<br><small class="muted">${s.hint}</small>` : ''}</div></li>`;
