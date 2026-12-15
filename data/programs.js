@@ -172,7 +172,7 @@ export const PROGRAMS = [
     weeks: 0,
     perWeek: 2,
     description:
-      'Rund 15 Minuten für Hüfte, Schultern und Rücken – als Ausgleich zum Sitzen, an trainingsfreien Tagen oder als lockere Einheit nach dem Krafttraining.',
+      'Rund 12 Minuten für Hüfte, Schultern und Rücken – als Ausgleich zum Sitzen, an trainingsfreien Tagen oder als lockere Einheit nach dem Krafttraining.',
     workouts: [
       {
         id: 'a',
