@@ -379,6 +379,8 @@ section > .btn:not(.xl), .card > .btn:not(.xl) { margin-top: 8px; }
 .figure .head { fill: #eef1f4; }
 .figure .kb circle { fill: var(--accent); stroke: none; }
 .figure .limbs .kb .kb-handle { stroke: var(--accent); stroke-width: 5; fill: none; }
+.figure .wall { stroke: #3a414a; stroke-width: 3; stroke-linecap: round; }
+.figure .pack rect { fill: var(--accent); stroke: none; }
 
 .filmstrip {
   display: flex;
@@ -423,6 +425,23 @@ section > .btn:not(.xl), .card > .btn:not(.xl) { margin-top: 8px; }
 .ex-tile small { font-size: .75rem; }
 
 .cues li::marker { color: var(--muted); }
+
+/* Stufen einer Übung */
+.levels { list-style: none; padding: 0; margin: 8px 0 0; }
+.levels li + li { margin-top: 6px; }
+.levels button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.levels button small { display: block; color: var(--muted); margin-top: 2px; }
+.levels button.on { border-color: var(--accent); }
+.levels button.on b { color: var(--accent); }
 
 /* ---------- Pläne ---------- */
 
