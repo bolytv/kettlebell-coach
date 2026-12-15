@@ -38,10 +38,10 @@ function route() {
   const st = get();
   let [name, ...args] = location.hash.replace(/^#\/?/, '').split('/');
   if (!st.profile.onboarded && name !== 'start') return (location.hash = '#/start');
-  if (!routes[name]) name = 'heute';
+  if (!Object.hasOwn(routes, name)) name = 'heute';
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === name || (name === 'plan' && a.dataset.tab === 'plaene') || (name === 'uebung' && a.dataset.tab === 'uebungen')));
   document.body.classList.toggle('no-tabs', name === 'start');
-  routes[name](...args.map(decodeURIComponent));
+  routes[name](...args.map((a) => { try { return decodeURIComponent(a); } catch { return ''; } }));
   startVisuals(view());
   window.scrollTo(0, 0);
 }
@@ -51,7 +51,7 @@ window.addEventListener('hashchange', route);
 // ---------------- Hilfen ----------------
 
 function nextWorkout(pid) {
-  const p = PROGRAM[pid];
+  const p = Object.hasOwn(PROGRAM, pid) && PROGRAM[pid];
   const pr = programProgress(pid);
   return { program: p, workout: p.workouts[pr.done % p.workouts.length], index: pr.done % p.workouts.length };
 }
@@ -100,7 +100,7 @@ function workoutList(workout, showHints = false) {
 }
 
 function begin(pid, wIndex) {
-  const program = PROGRAM[pid];
+  const program = Object.hasOwn(PROGRAM, pid) && PROGRAM[pid];
   const workout = program.workouts[wIndex];
   startWorkout({ program, workout, onExit: () => { route(); applyUpdate(); } });
 }
@@ -174,7 +174,7 @@ function renderPrograms() {
 }
 
 function renderProgram(pid) {
-  const p = PROGRAM[pid];
+  const p = Object.hasOwn(PROGRAM, pid) && PROGRAM[pid];
   if (!p) return (location.hash = '#/plaene');
   const st = get();
   const pr = programProgress(pid);
@@ -223,12 +223,12 @@ function renderExercises() {
 }
 
 function renderExercise(id) {
-  const e = EX[id];
+  const e = Object.hasOwn(EX, id) && EX[id];
   if (!e) return (location.hash = '#/uebungen');
   const s = exState(id);
   const hist = get().history.flatMap((h) => h.entries.filter((en) => en.ex === id && en.sets?.length).map((en) => ({ ...en, date: h.date }))).slice(0, 8);
   view().innerHTML = `
-    <header class="top"><a href="javascript:history.back()" class="back">‹ Zurück</a><h1>${e.name}</h1><p class="muted small">${e.en} · ${e.muscles}</p></header>
+    <header class="top"><a href="#/uebungen" class="back">‹ Zurück</a><h1>${e.name}</h1><p class="muted small">${e.en} · ${e.muscles}</p></header>
     ${visualHtml(e, { size: 'lg' })}
     ${filmstripHtml(e)}
     ${e.load !== 'none' ? `<section class="card row-between"><div><small class="muted">Dein Gewicht</small><br><b>${kg(s.weight)}</b>${s.reps ? ` · Ziel ${s.reps} Wdh.` : ''}</div>
@@ -240,6 +240,7 @@ function renderExercise(id) {
     ${hist.length ? `<section class="card"><h3>Dein Verlauf</h3><ul class="plain">${hist.map((h) => `<li><span>${dateStr(h.date)}</span><span>${h.sets.join(' · ')} Wdh. · ${kg(h.weight)}</span></li>`).join('')}</ul></section>` : ''}
   `;
   view().querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { update(() => (exState(id).weight = Number(b.dataset.w))); route(); }));
+  $('.back').onclick = (ev) => { if (history.length > 1) { ev.preventDefault(); history.back(); } };
   $('#speak').onclick = () => { coach.unlock(); coach.say(`${coach.spokenName(e)}. ${e.cues.join(' ')}`, { interrupt: true }); };
 }
 

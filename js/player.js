@@ -345,7 +345,7 @@ function announce(s) {
 /** Zwischenrufe während Countdowns: Halbzeit und zehn Sekunden vor Schluss. */
 function cueDuringCountdown(s, left) {
   const turn = /Richtung/.test(s.note || '');
-  if (s.kind === 'work' && s.mode === 'time' && !s.emom && !s.interval && s.seconds >= 40 && (turn || !s.side) && !W.halfDone && left <= s.seconds / 2) {
+  if (s.kind === 'work' && s.mode === 'time' && !s.emom && !s.interval && s.seconds >= 40 && s.section !== 'Cool-down' && (turn || !s.side) && !W.halfDone && left <= s.seconds / 2) {
     W.halfDone = true;
     if (turn) coach.say(vary('halfTurn', ['Halbzeit. Jetzt andersrum.', 'Halbzeit, Richtung wechseln.']));
     else coach.say(vary('halfTime', ['Halbzeit.', 'Halbzeit, weiter so.', 'Die Hälfte ist geschafft.']), { ifIdle: true });
