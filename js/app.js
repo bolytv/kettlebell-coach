@@ -98,7 +98,9 @@ function blockSummary(b) {
 }
 
 function workoutList(workout, showHints = false) {
+  const warm = get().settings.warmup;
   return `<ul class="blocks">${workout.blocks.map((b) => {
+    if (b.type === 'warmup' && !warm) return ''; // Aufwärmen in den Einstellungen ausgeschaltet
     if (EXTRA[b.type]) return extraBlock(b, workout);
     const s = blockSummary(b);
     const pic = s.ex ? `<a href="#/uebung/${s.ex}" class="thumb">${visualHtml(EX[s.ex], { size: 'xs', animate: false })}</a>` : `<span class="thumb icon">${b.type === 'rest' ? ICON.pause : ICON.flame}</span>`;
