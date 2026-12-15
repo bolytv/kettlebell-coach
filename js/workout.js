@@ -34,7 +34,8 @@ function expandBlocks(blocks) {
 
 /** Pausen in Sekunden – zentral für alle Programme. */
 export const REST = {
-  set: 30, // zwischen Sätzen derselben Übung (auch zwischen Leitern und Runden)
+  set: 30, // zwischen Sätzen einseitiger Übungen (die andere Seite ist schon Pause), Leitern und Runden
+  setBoth: 60, // zwischen Sätzen beidseitiger Übungen (Kreuzheben, Squat, Swing …)
   change: 90, // beim Wechsel zur nächsten Übung im Haupttraining
   section: 30, // Aufwärmen → Training → Cool-down
   prep: 10, // Übergang: in Position gehen, bevor ein Countdown startet
@@ -91,7 +92,7 @@ export function buildSteps(workout) {
       case 'sets': {
         const reps = targetFor(b);
         for (let i = 0; i < b.sets; i++) {
-          if (i) rest(REST.set);
+          if (i) rest(ex.unilateral ? REST.set : REST.setBoth);
           steps.push({ kind: 'work', mode: 'reps', ex: b.ex, reps, target: reps, weight: weightFor(b), perSide: ex.unilateral,
             setNo: i + 1, setTotal: b.sets, bi, note: b.note, section });
         }

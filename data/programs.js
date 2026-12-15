@@ -8,7 +8,8 @@
 //  timed    { ex, seconds, sides, rounds, rest, light, note }  – Zeitübung (Mobilität, Tragen, Halten)
 //  rest     { seconds }
 //  warmup / cooldown                                           – Standard-Aufwärmen bzw. Cool-down
-// Die Pausen zwischen Sätzen (30 s) und beim Übungswechsel (90 s) setzt js/workout.js zentral (REST).
+// Die Pausen zwischen Sätzen (einseitig 30 s, beidseitig 60 s) und beim Übungswechsel (90 s)
+// setzt js/workout.js zentral (REST).
 // Eine Einheit kann die Wechselpause mit changeRest überschreiben.
 
 export const WARMUP = [
@@ -42,10 +43,10 @@ export const PROGRAMS = [
         name: 'A – Hüftbeuge & Kniebeuge',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'deadlift', sets: 4, reps: [8, 12] },
+          { type: 'sets', ex: 'deadlift', sets: 3, reps: [8, 12] },
           { type: 'sets', ex: 'goblet-squat', sets: 3, reps: [8, 12] },
           { type: 'sets', ex: 'swing', sets: 4, reps: [10, 15], note: 'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.' },
-          { type: 'sets', ex: 'glute-bridge', sets: 3, reps: [8, 12], note: 'Oben kurz halten und den Po fest anspannen.' },
+          { type: 'sets', ex: 'glute-bridge', sets: 2, reps: [8, 12], note: 'Oben kurz halten und den Po fest anspannen.' },
           { type: 'cooldown' },
         ],
       },
@@ -103,7 +104,7 @@ export const PROGRAMS = [
         name: 'C – Beine & Swing-EMOM',
         blocks: [
           { type: 'warmup' },
-          { type: 'sets', ex: 'deadlift', sets: 3, reps: [6, 10] },
+          { type: 'sets', ex: 'deadlift', sets: 2, reps: [6, 10] },
           { type: 'sets', ex: 'front-squat', sets: 2, reps: [5, 8] },
           { type: 'sets', ex: 'lateral-lunge', sets: 2, reps: [6, 10] },
           { type: 'emom', ex: 'swing', minutes: 8, reps: [10, 20] },
