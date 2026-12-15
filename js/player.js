@@ -644,7 +644,7 @@ function finish(early = false) {
       <h2>${early ? 'Training beendet' : 'Training geschafft!'}</h2>
       <p class="muted">Dauer ${fmt(duration)} · ${results.length} Übungen</p>
       ${uniq.length ? `<h3>Wie schwer war es?</h3>
-      <p class="muted small">Daraus berechnet der Trainer dein nächstes Ziel.</p>
+      <p class="muted small">Daraus berechnet der Trainer dein nächstes Ziel. Im letzten Satz wären noch sauber gegangen: <b>leicht</b> 4 oder mehr Wdh. · <b>gut</b> 2–3 Wdh. · <b>schwer</b> höchstens 1, die Technik hat gelitten oder es hat wehgetan.</p>
       <div class="rate-list">${uniq.map((r) => `
         <div class="rate" data-ex="${r.ex}">
           <div><b>${EX[r.ex].name}</b><br><small>${r.block.type === 'ladder' ? `${Math.floor(r.done.length / r.block.rungs.length)} Leitern` : `${r.done.join(' · ')} Wdh.`} · ${kg(r.weight)}</small></div>
