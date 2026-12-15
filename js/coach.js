@@ -21,8 +21,14 @@ export function voiceTier(v) {
   return 0;
 }
 
+// Online-Stimmen (localService === false, z. B. „Google Deutsch“ in Chrome oder „… Online (Natural)“ in Edge)
+// schicken den Ansagetext an den Cloud-Dienst des Anbieters. Deshalb stehen lokale Stimmen immer vorne
+// und nur sie werden automatisch gewählt. Online-Stimmen gibt es nur, wenn man sie ausdrücklich auswählt.
+export const isOnline = (v) => v.localService === false;
+
 const voiceScore = (v) =>
-  voiceTier(v) * 100 + (GOOD_NAMES.test(v.name) ? 20 : 0) + (/^de[-_]de/i.test(v.lang) ? 5 : 0) + (v.localService ? 1 : 0)
+  (isOnline(v) ? -1000 : 0)
+  + voiceTier(v) * 100 + (GOOD_NAMES.test(v.name) ? 20 : 0) + (/^de[-_]de/i.test(v.lang) ? 5 : 0)
   + (/compact/i.test(v.voiceURI || '') ? 0 : 2); // „compact“ ist die einfachste Fassung
 
 const REGION = { at: 'Österreich', ch: 'Schweiz', be: 'Belgien', lu: 'Luxemburg', li: 'Liechtenstein' };
@@ -61,16 +67,19 @@ export const onVoices = (fn) => { listeners.add(fn); return () => listeners.dele
 export const voiceId = (v) => v.voiceURI || v.name;
 export const hasGoodVoice = () => voices.some((v) => voiceTier(v) >= 3);
 
-const TIER_LABEL = ['', 'Google', 'Online', 'Erweitert', 'Premium'];
-/** Lesbare Bezeichnung, z. B. „Anna (Premium) – empfohlen“. */
+const TIER_LABEL = ['', 'Google', 'Neural', 'Erweitert', 'Premium'];
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Lesbare Bezeichnung, z. B. „Anna (Premium) – empfohlen“. HTML-sicher, weil sie per innerHTML erscheint. */
 export function voiceLabel(v, recommended = false) {
-  const tags = [TIER_LABEL[voiceTier(v)], region(v)].filter(Boolean);
-  return `${baseName(v)}${tags.length ? ` (${tags.join(', ')})` : ''}${recommended ? ' – empfohlen' : ''}`;
+  const tier = TIER_LABEL[voiceTier(v)];
+  const tags = [isOnline(v) ? 'Online' : tier, region(v)].filter(Boolean);
+  return esc(`${baseName(v)}${tags.length ? ` (${tags.join(', ')})` : ''}${recommended ? ' – empfohlen' : ''}`);
 }
 
 function currentVoice() {
   const want = get().settings.voiceName;
-  return (want && voices.find((v) => voiceId(v) === want || v.name === want)) || voices[0] || null;
+  // Automatisch nur lokale Stimmen; ohne lokale deutsche Stimme entscheidet der Browser selbst
+  return (want && voices.find((v) => voiceId(v) === want || v.name === want)) || voices.find((v) => !isOnline(v)) || null;
 }
 
 // ---------------- Sprechen ----------------

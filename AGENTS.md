@@ -43,6 +43,7 @@ data/images.js         Welche Übungen echte Bilder haben (id → Anzahl)
 img/exercises/         Übungsbilder (WebP)
 docs/BILD-PROMPTS.md   Bild-Prompts und Checkliste
 sw.js                  Service Worker (Offline-Cache)
+SECURITY.md            Sicherheit, Datenschutz, Meldeweg
 ```
 
 ## Zuständigkeiten
@@ -79,6 +80,19 @@ Dateien aus dem Bereich des anderen Agenten werden nur nach Absprache in `TASKS.
 - **Testen vor jedem PR:** App lokal starten und im Handy-Format (z. B. iPhone 13) prüfen. Die Konsole muss fehlerfrei sein, es darf keine 404-Fehler geben. Betroffene Ansichten und mindestens ein Training durchklicken.
 - **Repo sauber halten:** keine Quell-PNGs, Screenshots, Testdateien oder Geheimnisse (API-Schlüssel) committen.
 - **Keine kostenpflichtigen APIs** ohne ausdrückliche Freigabe durch @bolytv.
+
+## Sicherheit & Datenschutz
+
+Ziel: Keine Trainingsdaten verlassen das Gerät, und es kann kein fremder Code in die App gelangen. Details in [`SECURITY.md`](SECURITY.md).
+
+- **Keine externen Ressourcen:** keine CDNs, Web-Fonts, Analyse-Tools, Tracker, eingebetteten Inhalte oder Bilder von fremden Servern. Alles liegt im Repo.
+- **Keine Netzwerkzugriffe außer auf den eigenen Ursprung.** Kein `fetch`/`XMLHttpRequest`/`sendBeacon`/WebSocket zu fremden Hosts. Nutzerdaten werden nie gesendet.
+- **Keine Nutzerdaten committen:** keine Sicherungsdateien (JSON-Export), `localStorage`-Auszüge, Screenshots oder Testartefakte mit echten Trainingsdaten, keine Schlüssel oder Tokens.
+- **HTML nur mit sicheren Werten:** In `innerHTML`/Template-Strings nur feste App-Texte oder escapte Werte einsetzen. Daten aus `localStorage`, Sicherungsdateien, der URL oder dem Browser (z. B. Stimmennamen) nie ungeprüft. Neue Felder im gespeicherten Zustand in `normalize()` in `js/store.js` mitprüfen.
+- **Kein Inline-Script, keine Inline-Event-Handler** (`onclick="…"`), kein `javascript:`-Link, kein `eval`/`new Function`. Handler per JavaScript setzen.
+- **Content-Security-Policy** in `index.html` nicht aufweichen ohne Freigabe von @bolytv. Inline-`style`-Attribute sind erlaubt, Inline-`<style>`-Blöcke nicht.
+- **Sprachansagen:** Online-Stimmen (die den Text an einen Cloud-Dienst senden) nie automatisch wählen.
+- **Keine Abhängigkeiten, keine GitHub Actions, keine Submodule** ohne Freigabe von @bolytv.
 
 ## Bildanforderungen (für Codex)
 
