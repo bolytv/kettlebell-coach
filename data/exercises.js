@@ -661,7 +661,7 @@ export const EXERCISES = [
       'Das andere Bein bleibt lang.',
     ],
     mistakes: [
-      'Knie schiebt sich weit über die Fußspitze.',
+      'Knie fällt nach innen, statt in Richtung Fußspitze zu zeigen.',
       'Ferse hebt ab.',
       'Runder Rücken, die Kettlebell zieht nach vorne.',
     ],
