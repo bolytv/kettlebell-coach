@@ -37,6 +37,7 @@ export const EXERCISES = [
       'Brust stolz, Rücken lang.',
       'Oben Po fest anspannen, nicht nach hinten lehnen.',
       'Drück den Boden weg.',
+      'Unten Luft holen und Bauch fest, beim Hochkommen ausatmen.',
     ],
     mistakes: [
       'Runder Rücken beim Absetzen.',
@@ -96,7 +97,7 @@ export const EXERCISES = [
       'Die Kraft kommt aus der Hüfte – die Arme sind nur Seile.',
       'Oben stehst du wie ein Brett: Po fest, Bauch fest.',
       'Hüfte zuschnappen wie eine Tür.',
-      'Ausatmen, wenn die Kettlebell oben ist.',
+      'Beim Hüftstoß kurz und kräftig ausatmen, beim Rückschwung durch die Nase einatmen.',
       'Erst die Arme an der Hüfte, dann die Hüftbeuge.',
     ],
     mistakes: [
@@ -180,6 +181,7 @@ export const EXERCISES = [
       'Unterarm immer senkrecht.',
       'Drück dich vom Gewicht weg.',
       'Nicht ins Hohlkreuz ausweichen.',
+      'Vor dem Drücken Luft holen, beim Drücken zischend ausatmen – nicht lange die Luft anhalten.',
     ],
     mistakes: [
       'Oberkörper lehnt sich nach hinten.',
@@ -292,6 +294,7 @@ export const EXERCISES = [
       'Blick zur Kettlebell, solange du nicht stehst.',
       'Arm bleibt immer senkrecht und gestreckt.',
       'Schulter gepackt, Handgelenk gerade.',
+      'Ruhig weiteratmen, in keiner Position die Luft anhalten.',
     ],
     mistakes: [
       'Zu schnell, mit Schwung.',
@@ -740,6 +743,7 @@ export const EXERCISES = [
       'Po fest, Rippen unten.',
       'Unterarm bleibt senkrecht.',
       'Oberkörper bleibt aufrecht.',
+      'Beim Drücken zischend ausatmen, nicht die Luft anhalten.',
     ],
     mistakes: [
       'Hohlkreuz beim Drücken.',
