@@ -20,6 +20,7 @@ Format: `- [ ] T<Nr> · <Zuständig> · <Aufgabe>` und darunter eingerückt die 
 ## In Arbeit
 
 - [ ] T12 · Codex · Beidhändige Startposition vor den vier bisherigen Get-up-Bildern ergänzen
+  - Pull Request: https://github.com/bolytv/kettlebell-coach/pull/1
 
 ## Erledigt
 
