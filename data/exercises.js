@@ -88,7 +88,7 @@ export const EXERCISES = [
     poses: ['swing_hike', 'swing_top'],
     steps: [
       'Kettlebell steht ca. 30 cm vor dir. Hüftbeuge, mit beiden Händen greifen, Kettlebell zu dir kippen.',
-      'Kettlebell kräftig zwischen den Beinen nach hinten „hiken“ – Unterarme an die Innenseite der Oberschenkel.',
+      'Kettlebell kräftig zwischen den Beinen nach hinten „hiken“ – Unterarme an die Innenseite der Oberschenkel, die Kettlebell bleibt über Kniehöhe.',
       'Explosiv die Hüfte strecken: Po und Bauch anspannen, die Kettlebell schwebt auf Brusthöhe.',
       'Die Kettlebell fallen lassen und erst spät in die Hüftbeuge gehen, wenn die Arme die Hüfte berühren.',
       'Zum Beenden: hinten ausschwingen lassen und die Kettlebell kontrolliert vor dir abstellen.',
@@ -105,6 +105,7 @@ export const EXERCISES = [
       'Kettlebell mit den Armen/Schultern nach oben heben.',
       'Oben nach hinten lehnen.',
       'Runder Rücken unten.',
+      'Rückschwung zu tief: Die Kettlebell fällt unter Kniehöhe und zieht den Rücken rund.',
     ],
   },
   {
